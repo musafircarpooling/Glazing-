@@ -188,7 +188,9 @@ async function startServer() {
 
     // In Express middleware mode without a WS upgrade listener, Vite 8's /@vite/client
     // still attempts ws://<host>:24678 which throws "WebSocket closed without opened".
-    // Preserve every client export while preventing the dead WebSocket attempt.
+    // Because the socket stays unconnected, later import.meta.hot.send(...) calls
+    // (such as vite-plugin-pwa's registerDevSW) would throw reading 'send' of undefined.
+    // Preserve every client export while making both connect and send safe no-ops.
     app.get('/@vite/client', async (_req: Request, res: Response, next) => {
       try {
         const result = await vite.transformRequest('/@vite/client');
@@ -196,10 +198,19 @@ async function startServer() {
           next();
           return;
         }
-        const patched = result.code.replace(
-          'await wsTransport.connect(handlers);',
-          'return; /* HMR WS disabled in middleware mode */'
-        );
+        const patched = result.code
+          .replace(
+            'await wsTransport.connect(handlers);',
+            'return; /* HMR WS disabled in middleware mode */'
+          )
+          .replaceAll(
+            'ws.send(JSON.stringify(data));',
+            'if (ws && ws.readyState === ws.OPEN) ws.send(JSON.stringify(data));'
+          )
+          .replace(
+            'wsTransport.send(data);',
+            'return; /* HMR WS disabled in middleware mode */'
+          );
         res.setHeader('Content-Type', 'application/javascript');
         res.send(patched);
       } catch {
