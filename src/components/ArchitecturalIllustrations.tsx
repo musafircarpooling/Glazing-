@@ -277,3 +277,32 @@ export function RoofLanternSvg({ className = '' }: { className?: string }) {
     </svg>
   );
 }
+
+export function RemovalTruckSvg({ className = '' }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 120 88"
+      fill="none"
+      aria-hidden="true"
+      className={className}
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      {/* Cargo box */}
+      <rect x="12" y="20" width="62" height="42" rx="2" stroke="currentColor" strokeWidth="2.1" fill="currentColor" fillOpacity="0.05" />
+      {/* Cab */}
+      <path d="M74 34H96L108 48V62H74V34Z" stroke="currentColor" strokeWidth="2.1" fill="currentColor" fillOpacity="0.08" />
+      {/* Windshield */}
+      <path d="M80 39H93L101 48H80V39Z" stroke="#E0A938" strokeWidth="1.5" />
+      {/* Ground line */}
+      <line x1="6" y1="68" x2="114" y2="68" stroke="currentColor" strokeWidth="1.4" opacity="0.4" />
+      {/* Wheels */}
+      <circle cx="32" cy="64" r="8" fill="#ffffff" stroke="currentColor" strokeWidth="2.2" />
+      <circle cx="32" cy="64" r="3" fill="#E0A938" />
+      <circle cx="92" cy="64" r="8" fill="#ffffff" stroke="currentColor" strokeWidth="2.2" />
+      <circle cx="92" cy="64" r="3" fill="#E0A938" />
+      {/* Motion lines */}
+      <line x1="20" y1="34" x2="46" y2="34" stroke="#E0A938" strokeWidth="1.6" strokeLinecap="round" />
+      <line x1="26" y1="42" x2="54" y2="42" stroke="currentColor" strokeWidth="1.3" opacity="0.5" strokeLinecap="round" />
+    </svg>
+  );
+}

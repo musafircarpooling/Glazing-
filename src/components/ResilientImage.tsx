@@ -7,6 +7,8 @@ interface ResilientImageProps {
   className?: string;
   fallbackLabel?: string;
   loading?: 'lazy' | 'eager';
+  fetchPriority?: 'high' | 'low' | 'auto';
+  decoding?: 'async' | 'sync' | 'auto';
 }
 
 export function ResilientImage({
@@ -15,6 +17,8 @@ export function ResilientImage({
   className = '',
   fallbackLabel,
   loading = 'lazy',
+  fetchPriority = 'auto',
+  decoding = 'async',
 }: ResilientImageProps) {
   const [failed, setFailed] = useState(false);
 
@@ -38,6 +42,8 @@ export function ResilientImage({
       src={src}
       alt={alt}
       loading={loading}
+      decoding={decoding}
+      fetchPriority={fetchPriority}
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
       className={className}

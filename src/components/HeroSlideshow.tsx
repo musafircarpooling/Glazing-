@@ -20,6 +20,17 @@ export function HeroSlideshow({ onRequestQuote }: HeroSlideshowProps) {
     return () => window.clearInterval(timer);
   }, [slideIndex]);
 
+  // Preload subsequent lightweight WebP slides quietly after first frame paints
+  useEffect(() => {
+    const id = window.setTimeout(() => {
+      HERO_SLIDES.slice(1).forEach((slide) => {
+        const img = new Image();
+        img.src = slide.src;
+      });
+    }, 600);
+    return () => window.clearTimeout(id);
+  }, []);
+
   const current = HERO_SLIDES[slideIndex];
 
   const goPrev = () =>
@@ -58,6 +69,8 @@ export function HeroSlideshow({ onRequestQuote }: HeroSlideshowProps) {
               src={current.src}
               alt={current.alt}
               loading="eager"
+              fetchPriority={slideIndex === 0 ? 'high' : 'auto'}
+              decoding="async"
               className="w-full h-full object-cover object-center"
             />
           </motion.div>

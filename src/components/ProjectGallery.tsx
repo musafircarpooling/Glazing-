@@ -8,16 +8,18 @@ import {
 } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
-  ArrowLeftRight,
   ChevronLeft,
   ChevronRight,
   LayoutGrid,
   LayoutPanelTop,
   Maximize2,
   Plus,
+  RotateCcw,
   Trash2,
   Upload,
   X,
+  ZoomIn,
+  ZoomOut,
 } from 'lucide-react';
 import {
   INITIAL_PROJECTS,
@@ -51,7 +53,7 @@ function compressImageToDataUrl(file: File, maxDimension = 1200): Promise<string
           return;
         }
         ctx.drawImage(img, 0, 0, width, height);
-        resolve(canvas.toDataURL('image/jpeg', 0.82));
+        resolve(canvas.toDataURL('image/jpeg', 0.8));
       };
       img.onerror = () => reject(new Error('Could not read the selected image file.'));
       img.src = reader.result as string;
@@ -61,116 +63,16 @@ function compressImageToDataUrl(file: File, maxDimension = 1200): Promise<string
   });
 }
 
-/** Interactive comparison slider using the real same-site closed & open bi-fold photos */
-function BifoldComparisonShowcase({ onEnquire }: { onEnquire: () => void }) {
-  const [split, setSplit] = useState(50);
-
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.2 }}
-      transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-      className="mt-8 bg-[#063059] rounded-xl overflow-hidden shadow-lg grid grid-cols-1 lg:grid-cols-12 items-stretch"
-    >
-      <div className="lg:col-span-5 p-6 sm:p-8 flex flex-col justify-between text-white">
-        <div>
-          <p className="text-xs font-semibold text-[#E0A938] tracking-wide mb-2">
-            Featured transformation
-          </p>
-          <h3 className="text-2xl sm:text-3xl font-medium tracking-tight text-white">
-            Three-panel bi-fold doors: closed to fully open
-          </h3>
-          <p className="mt-3 text-sm leading-relaxed text-slate-200">
-            Drag the divider across this real London installation to compare the closed
-            weather-sealed facade against the fully stacked garden opening.
-          </p>
-        </div>
-
-        <div className="mt-6 flex flex-wrap items-center gap-4 pt-5 border-t border-white/20">
-          <div className="flex items-center gap-2 text-xs text-slate-200">
-            <ArrowLeftRight className="w-4 h-4 text-[#E0A938]" />
-            <span>Slide to compare</span>
-          </div>
-          <button
-            type="button"
-            onClick={onEnquire}
-            className="ml-auto px-4 py-2 text-xs font-semibold text-[#041B33] bg-[#E0A938] hover:bg-[#C99226] rounded-md transition-colors whitespace-nowrap"
-          >
-            Quote a bi-fold door
-          </button>
-        </div>
-      </div>
-
-      <div className="lg:col-span-7 relative min-h-[260px] sm:min-h-[340px] select-none overflow-hidden bg-[#041B33]">
-        {/* Base (Open) */}
-        <ResilientImage
-          src="/assets/projects/bifold_white_open.jpg"
-          alt="Three-panel bi-fold doors fully folded open"
-          className="absolute inset-0 w-full h-full object-cover"
-        />
-
-        {/* Clipped Top (Closed) */}
-        <div
-          className="absolute inset-0 overflow-hidden"
-          style={{ clipPath: `inset(0 ${100 - split}% 0 0)` }}
-        >
-          <ResilientImage
-            src="/assets/projects/bifold_white_closed.jpg"
-            alt="Three-panel bi-fold doors fully closed"
-            className="w-full h-full object-cover"
-          />
-        </div>
-
-        {/* Labels */}
-        <span
-          className="pointer-events-none absolute top-3 left-3 text-xs font-semibold text-white px-2.5 py-1 rounded backdrop-blur-sm"
-          style={{ backgroundColor: 'rgba(4, 27, 51, 0.82)' }}
-        >
-          Closed
-        </span>
-        <span
-          className="pointer-events-none absolute top-3 right-3 text-xs font-semibold text-white px-2.5 py-1 rounded backdrop-blur-sm"
-          style={{ backgroundColor: 'rgba(4, 27, 51, 0.82)' }}
-        >
-          Fully Open
-        </span>
-
-        {/* Divider Line & Handle */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 w-[2px] bg-[#E0A938] shadow-[0_0_12px_rgba(0,0,0,0.6)]"
-          style={{ left: `${split}%` }}
-        >
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-[#E0A938] text-[#041B33] shadow-lg flex items-center justify-center border-2 border-white">
-            <ArrowLeftRight className="w-4 h-4" />
-          </div>
-        </div>
-
-        {/* Accessible Range Input */}
-        <input
-          type="range"
-          min={8}
-          max={92}
-          value={split}
-          onChange={(e) => setSplit(Number(e.target.value))}
-          aria-label="Compare closed and open bi-fold door installation"
-          className="absolute inset-0 w-full h-full opacity-0 cursor-ew-resize"
-        />
-      </div>
-    </motion.div>
-  );
-}
-
-/** Curated span pattern for the editorial mosaic showcase when viewing "All" */
-function getMosaicSpan(id: string, index: number, isAll: boolean): string {
-  if (!isAll) return 'aspect-[4/3]';
-  if (id === 'bifold-extension-exterior') return 'sm:col-span-2 lg:col-span-2 lg:row-span-2 min-h-[260px] lg:min-h-full';
-  if (id === 'pyramid-roof-lantern') return 'sm:col-span-2 lg:col-span-2 aspect-[16/9]';
-  if (id === 'anthracite-brick-porch') return 'sm:col-span-2 lg:col-span-2 aspect-[16/9]';
-  if (id === 'anthracite-bay-windows') return 'lg:col-span-1 lg:row-span-2 min-h-[260px] lg:min-h-full';
-  if (index === 0) return 'sm:col-span-2 aspect-[16/10]';
-  return 'aspect-[4/3]';
+function getMosaicSpan(id: string): string {
+  if (id === 'upvc-windows-4') return 'sm:col-span-2 lg:col-span-2';
+  if (id === 'upvc-doors-1') return 'sm:col-span-2 lg:col-span-2';
+  if (id === 'aluminium-5' || id === 'upvc-doors-2' || id === 'aluminium-2') {
+    return 'sm:row-span-2 min-h-[280px] sm:min-h-full';
+  }
+  if (id === 'upvc-windows-2' || id === 'upvc-windows-5') {
+    return 'sm:row-span-2 min-h-[280px] sm:min-h-full';
+  }
+  return '';
 }
 
 export function ProjectGallery({ onAskSimilar }: ProjectGalleryProps) {
@@ -186,14 +88,15 @@ export function ProjectGallery({ onAskSimilar }: ProjectGalleryProps) {
   });
 
   const [activeCategory, setActiveCategory] = useState<ProjectCategory>('All');
-  const [viewMode, setViewMode] = useState<'mosaic' | 'grid'>('mosaic');
+  const [viewMode, setViewMode] = useState<'category' | 'mosaic'>('category');
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+  const [zoom, setZoom] = useState(1);
   const [uploadOpen, setUploadOpen] = useState(false);
 
   // Upload form state
   const [uploadTitle, setUploadTitle] = useState('');
   const [uploadCategory, setUploadCategory] =
-    useState<Exclude<ProjectCategory, 'All'>>('Windows & Bays');
+    useState<Exclude<ProjectCategory, 'All'>>('uPVC Windows');
   const [uploadDesc, setUploadDesc] = useState('');
   const [uploadPreview, setUploadPreview] = useState<string | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
@@ -204,7 +107,7 @@ export function ProjectGallery({ onAskSimilar }: ProjectGalleryProps) {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(userProjects));
     } catch {
-      // Storage quota full — silently keep in memory for the session
+      // Storage quota full — silently keep in memory
     }
   }, [userProjects]);
 
@@ -218,9 +121,30 @@ export function ProjectGallery({ onAskSimilar }: ProjectGalleryProps) {
     return allProjects.filter((p) => p.category === activeCategory);
   }, [allProjects, activeCategory]);
 
+  // Grouped view when browsing "All" in Category mode
+  const groupedCategories = useMemo(() => {
+    const order = PROJECT_CATEGORIES.filter(
+      (c): c is Exclude<ProjectCategory, 'All'> => c !== 'All'
+    );
+    return order
+      .map((category) => ({
+        category,
+        items: allProjects
+          .map((project, globalIdx) => ({ project, globalIdx }))
+          .filter(({ project }) => project.category === category),
+      }))
+      .filter((group) => group.items.length > 0);
+  }, [allProjects]);
+
   const activeProject =
     selectedIndex !== null ? filteredProjects[selectedIndex] ?? null : null;
 
+  // Reset zoom whenever switching slides or closing
+  useEffect(() => {
+    setZoom(1);
+  }, [selectedIndex]);
+
+  // Keyboard shortcuts for advanced viewer
   useEffect(() => {
     if (selectedIndex === null) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -236,6 +160,12 @@ export function ProjectGallery({ onAskSimilar }: ProjectGalleryProps) {
             ? null
             : (prev - 1 + filteredProjects.length) % filteredProjects.length
         );
+      } else if (e.key === '+' || e.key === '=') {
+        setZoom((z) => Math.min(2.5, Number((z + 0.5).toFixed(1))));
+      } else if (e.key === '-') {
+        setZoom((z) => Math.max(1, Number((z - 0.5).toFixed(1))));
+      } else if (e.key === '0') {
+        setZoom(1);
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -267,7 +197,7 @@ export function ProjectGallery({ onAskSimilar }: ProjectGalleryProps) {
 
   const resetUploadModal = () => {
     setUploadTitle('');
-    setUploadCategory('Windows & Bays');
+    setUploadCategory('uPVC Windows');
     setUploadDesc('');
     setUploadPreview(null);
     setUploadError(null);
@@ -286,10 +216,9 @@ export function ProjectGallery({ onAskSimilar }: ProjectGalleryProps) {
       return;
     }
     const serviceMap: Record<Exclude<ProjectCategory, 'All'>, string> = {
-      'Bi-folds & Extensions': 'Doors',
-      'Windows & Bays': 'Windows and glazing',
-      'Doors & Porches': 'Doors',
-      'Roof Lanterns & Skylights': 'Roof lanterns, porches and building work',
+      'uPVC Windows': 'Windows and glazing',
+      'Aluminium Glazing': 'Windows and glazing',
+      'uPVC & Entrance Doors': 'Doors',
     };
     const newItem: ProjectItem = {
       id: `user-${Date.now()}`,
@@ -310,12 +239,66 @@ export function ProjectGallery({ onAskSimilar }: ProjectGalleryProps) {
     setSelectedIndex(null);
   };
 
-  const useMosaic = viewMode === 'mosaic' && activeCategory === 'All';
+  const showGroupedByCategory = viewMode === 'category' && activeCategory === 'All';
+
+  const renderCard = (project: ProjectItem, indexToOpen: number, extraClass = '') => (
+    <motion.button
+      layout
+      key={project.id}
+      type="button"
+      initial={{ opacity: 0, y: 12 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.1 }}
+      transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+      onClick={() => setSelectedIndex(indexToOpen)}
+      className={`group relative text-left overflow-hidden rounded-lg bg-[#063059] shadow-sm hover:shadow-xl transition-shadow duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#063059] ${
+        extraClass || 'aspect-[4/3]'
+      }`}
+    >
+      <ResilientImage
+        src={project.src}
+        alt={project.title}
+        fallbackLabel={project.title}
+        className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+      />
+
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 opacity-90 group-hover:opacity-100 transition-opacity duration-300"
+        style={{
+          background:
+            'linear-gradient(to top, rgba(4, 27, 51, 0.90) 0%, rgba(4, 27, 51, 0.30) 45%, rgba(4, 27, 51, 0) 100%)',
+        }}
+      />
+
+      <span
+        aria-hidden="true"
+        className="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/90 text-[#063059] flex items-center justify-center opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200 shadow-md"
+      >
+        <Maximize2 className="w-4 h-4" />
+      </span>
+
+      <div className="absolute inset-x-0 bottom-0 p-4 flex flex-col gap-0.5">
+        <div className="text-[11px] font-medium text-[#E0A938] tracking-wide flex items-center gap-1.5">
+          <span>{project.category}</span>
+          {project.isUserAdded && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span className="text-white">Added</span>
+            </>
+          )}
+        </div>
+        <h4 className="font-sans text-sm sm:text-[15px] font-semibold text-white leading-snug group-hover:text-[#E0A938] transition-colors">
+          {project.title}
+        </h4>
+      </div>
+    </motion.button>
+  );
 
   return (
     <section
       id="projects"
-      className="relative py-20 md:py-24 bg-[#F5F7FA] border-t border-slate-200/80 blueprint-grid-subtle"
+      className="relative py-20 md:py-24 bg-[#F5F7FA] border-t border-slate-200 blueprint-grid-subtle"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <motion.div
@@ -326,26 +309,25 @@ export function ProjectGallery({ onAskSimilar }: ProjectGalleryProps) {
           className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-slate-200"
         >
           <div className="max-w-2xl">
-            <p className="text-sm font-semibold text-[#15499F] mb-2">Portfolio</p>
+            <p className="text-sm font-semibold text-[#15499F] mb-2">Portfolio by Service</p>
             <h2 className="text-3xl sm:text-4xl font-medium tracking-tight text-[#063059]">
               Our projects
             </h2>
             <p className="mt-3 text-base leading-relaxed text-slate-600">
-              A curated selection of our finished windows, doors, bi-folds, roof lanterns
-              and porches. Click any installation to open the cinema viewer. To ask about
-              similar work,{' '}
+              Browse installations organized by service category. Tap any picture to open
+              our zoomable image viewer, or{' '}
               <a
                 href="#quote"
                 className="text-[#15499F] underline underline-offset-4 hover:text-[#B91C1C] font-medium transition-colors"
               >
-                send us your requirements
+                request a free quote
               </a>
               .
             </p>
           </div>
 
           <div className="flex items-center gap-3 self-start lg:self-auto shrink-0">
-            {/* View mode switcher */}
+            {/* View Mode Toggle */}
             <div
               role="group"
               aria-label="Gallery layout"
@@ -353,9 +335,21 @@ export function ProjectGallery({ onAskSimilar }: ProjectGalleryProps) {
             >
               <button
                 type="button"
+                onClick={() => setViewMode('category')}
+                aria-pressed={viewMode === 'category'}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded transition-colors ${
+                  viewMode === 'category'
+                    ? 'bg-[#063059] text-white'
+                    : 'text-slate-600 hover:text-[#063059]'
+                }`}
+              >
+                <LayoutGrid className="w-3.5 h-3.5" />
+                By Service
+              </button>
+              <button
+                type="button"
                 onClick={() => setViewMode('mosaic')}
                 aria-pressed={viewMode === 'mosaic'}
-                title="Architectural Mosaic View"
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded transition-colors ${
                   viewMode === 'mosaic'
                     ? 'bg-[#063059] text-white'
@@ -364,20 +358,6 @@ export function ProjectGallery({ onAskSimilar }: ProjectGalleryProps) {
               >
                 <LayoutPanelTop className="w-3.5 h-3.5" />
                 Mosaic
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewMode('grid')}
-                aria-pressed={viewMode === 'grid'}
-                title="Compact Grid View"
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded transition-colors ${
-                  viewMode === 'grid'
-                    ? 'bg-[#063059] text-white'
-                    : 'text-slate-600 hover:text-[#063059]'
-                }`}
-              >
-                <LayoutGrid className="w-3.5 h-3.5" />
-                Grid
               </button>
             </div>
 
@@ -392,26 +372,10 @@ export function ProjectGallery({ onAskSimilar }: ProjectGalleryProps) {
           </div>
         </motion.div>
 
-        {/* Interactive Bi-Fold Open/Closed Spotlight Slider */}
-        {activeCategory === 'All' || activeCategory === 'Bi-folds & Extensions' ? (
-          <BifoldComparisonShowcase
-            onEnquire={() =>
-              onAskSimilar({
-                id: 'bifold-white-open',
-                title: 'Three-panel bi-fold doors',
-                category: 'Bi-folds & Extensions',
-                serviceRef: 'Doors',
-                description: 'Three-panel bi-fold doors opening cleanly to the garden.',
-                src: '/assets/projects/bifold_white_open.jpg',
-              })
-            }
-          />
-        ) : null}
-
-        {/* Category Filter Tabs */}
+        {/* Service Category Filter Tabs */}
         <div
           role="tablist"
-          aria-label="Filter projects by category"
+          aria-label="Filter projects by service category"
           className="mt-8 flex items-center gap-2 overflow-x-auto pb-2"
         >
           {PROJECT_CATEGORIES.map((category) => {
@@ -440,7 +404,7 @@ export function ProjectGallery({ onAskSimilar }: ProjectGalleryProps) {
                   <motion.span
                     layoutId="project-active-tab"
                     transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-                    className="absolute inset-0 bg-[#063059] rounded-md -z-0"
+                    className="absolute inset-0 bg-[#063059] rounded-md"
                   />
                 )}
                 <span className="relative z-10">{category}</span>
@@ -456,83 +420,66 @@ export function ProjectGallery({ onAskSimilar }: ProjectGalleryProps) {
           })}
         </div>
 
-        {/* Advanced Mosaic or Uniform Grid Gallery */}
-        <motion.div
-          layout
-          className={`mt-7 grid gap-4 ${
-            useMosaic
-              ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 auto-rows-[220px] sm:auto-rows-[210px] grid-flow-dense'
-              : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4'
-          }`}
-        >
-          <AnimatePresence mode="popLayout">
-            {filteredProjects.map((project, index) => (
-              <motion.button
-                layout
-                key={project.id}
-                type="button"
-                initial={{ opacity: 0, scale: 0.96, y: 12 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.95 }}
-                transition={{
-                  duration: 0.32,
-                  delay: Math.min(index * 0.025, 0.25),
-                  ease: [0.16, 1, 0.3, 1],
-                }}
-                onClick={() => setSelectedIndex(index)}
-                className={`group relative text-left overflow-hidden rounded-lg bg-[#063059] shadow-sm hover:shadow-xl transition-shadow duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#063059] ${
-                  useMosaic
-                    ? getMosaicSpan(project.id, index, true)
-                    : 'aspect-[4/3]'
-                }`}
-              >
-                <ResilientImage
-                  src={project.src}
-                  alt={project.title}
-                  fallbackLabel={project.title}
-                  className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
-                />
-
-                {/* Architectural measured contrast overlay */}
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-0 opacity-90 group-hover:opacity-100 transition-opacity duration-300"
-                  style={{
-                    background:
-                      'linear-gradient(to top, rgba(4, 27, 51, 0.92) 0%, rgba(4, 27, 51, 0.36) 45%, rgba(4, 27, 51, 0) 100%)',
-                  }}
-                />
-
-                {/* Top-right expand affordance */}
-                <span
-                  aria-hidden="true"
-                  className="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/90 text-[#063059] flex items-center justify-center opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200 shadow-md"
-                >
-                  <Maximize2 className="w-4 h-4" />
-                </span>
-
-                {/* Bottom title & category overlay */}
-                <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5 flex flex-col gap-1">
-                  <div className="text-[11px] font-medium text-[#E0A938] tracking-wide flex items-center gap-1.5">
-                    <span>{project.category}</span>
-                    {project.isUserAdded && (
-                      <>
-                        <span aria-hidden="true">·</span>
-                        <span className="text-white">Added</span>
-                      </>
-                    )}
+        {/* Category-Wise Grouped View OR Mosaic / Filtered Grid */}
+        {showGroupedByCategory ? (
+          <div className="mt-10 space-y-12">
+            {groupedCategories.map((group) => (
+              <div key={group.category} className="space-y-4">
+                <div className="flex items-end justify-between gap-4 border-b border-slate-300/80 pb-2.5">
+                  <div className="flex items-baseline gap-3">
+                    <h3 className="text-xl sm:text-2xl font-medium text-[#063059]">
+                      {group.category}
+                    </h3>
+                    <span className="text-xs font-mono text-slate-500 tabular-nums">
+                      {group.items.length} {group.items.length === 1 ? 'item' : 'items'}
+                    </span>
                   </div>
-                  <h3 className="font-sans text-[15px] sm:text-base font-semibold text-white leading-snug group-hover:text-[#E0A938] transition-colors">
-                    {project.title}
-                  </h3>
+                  <button
+                    type="button"
+                    onClick={() => setActiveCategory(group.category)}
+                    className="text-xs font-semibold text-[#15499F] hover:text-[#063059] underline underline-offset-4 whitespace-nowrap"
+                  >
+                    View only
+                  </button>
                 </div>
-              </motion.button>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                  {group.items.map(({ project, globalIdx }) =>
+                    renderCard(
+                      project,
+                      globalIdx,
+                      project.orientation === 'portrait' ? 'aspect-[4/5]' : 'aspect-[4/3]'
+                    )
+                  )}
+                </div>
+              </div>
             ))}
-          </AnimatePresence>
-        </motion.div>
+          </div>
+        ) : (
+          <motion.div
+            layout
+            className={`mt-7 grid gap-5 ${
+              viewMode === 'mosaic' && activeCategory === 'All'
+                ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 auto-rows-[230px] sm:auto-rows-[220px] grid-flow-dense'
+                : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
+            }`}
+          >
+            {filteredProjects.map((project, index) =>
+              renderCard(
+                project,
+                index,
+                viewMode === 'mosaic' && activeCategory === 'All'
+                  ? getMosaicSpan(project.id) || 'aspect-[4/3]'
+                  : project.orientation === 'portrait'
+                  ? 'aspect-[4/5]'
+                  : 'aspect-[4/3]'
+              )
+            )}
+          </motion.div>
+        )}
       </div>
 
-      {/* Cinema Full-Screen Lightbox with Thumbnail Filmstrip */}
+      {/* Advanced Zoomable Full-Screen Image Viewer */}
       <AnimatePresence>
         {activeProject && selectedIndex !== null && (
           <motion.div
@@ -545,12 +492,12 @@ export function ProjectGallery({ onAskSimilar }: ProjectGalleryProps) {
             aria-modal="true"
             aria-label={activeProject.title}
             className="fixed inset-0 z-50 flex flex-col justify-between backdrop-blur-sm p-3 sm:p-5"
-            style={{ backgroundColor: 'rgba(3, 19, 37, 0.96)' }}
+            style={{ backgroundColor: 'rgba(3, 19, 37, 0.97)' }}
             onClick={() => setSelectedIndex(null)}
           >
-            {/* Top Bar */}
+            {/* Viewer Toolbar */}
             <div
-              className="flex items-center justify-between text-white px-2 pb-3"
+              className="flex flex-wrap items-center justify-between gap-3 text-white px-1 pb-3"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="text-xs sm:text-sm text-slate-300 tabular-nums">
@@ -560,19 +507,54 @@ export function ProjectGallery({ onAskSimilar }: ProjectGalleryProps) {
                   {selectedIndex + 1} / {filteredProjects.length}
                 </span>
               </div>
-              <button
-                type="button"
-                onClick={() => setSelectedIndex(null)}
-                aria-label="Close enlarged photo"
-                className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
-              >
-                <X className="w-5 h-5" />
-              </button>
+
+              {/* Zoom controls */}
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setZoom((z) => Math.max(1, Number((z - 0.5).toFixed(1))))}
+                  disabled={zoom <= 1}
+                  aria-label="Zoom out"
+                  className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 disabled:opacity-40 text-white inline-flex items-center justify-center transition-colors"
+                >
+                  <ZoomOut className="w-4 h-4" />
+                </button>
+                <span className="w-12 text-center text-xs font-mono tabular-nums text-slate-200">
+                  {Math.round(zoom * 100)}%
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setZoom((z) => Math.min(2.5, Number((z + 0.5).toFixed(1))))}
+                  disabled={zoom >= 2.5}
+                  aria-label="Zoom in"
+                  className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 disabled:opacity-40 text-white inline-flex items-center justify-center transition-colors"
+                >
+                  <ZoomIn className="w-4 h-4" />
+                </button>
+                {zoom > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => setZoom(1)}
+                    aria-label="Reset zoom"
+                    className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-[#E0A938] inline-flex items-center justify-center transition-colors"
+                  >
+                    <RotateCcw className="w-4 h-4" />
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setSelectedIndex(null)}
+                  aria-label="Close image viewer"
+                  className="ml-2 w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white inline-flex items-center justify-center transition-colors"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
             </div>
 
-            {/* Center Stage */}
+            {/* Center Stage (scrollable when zoomed) */}
             <div
-              className="relative flex-1 min-h-0 flex items-center justify-center"
+              className="relative flex-1 min-h-0 flex items-center justify-center overflow-auto rounded-lg"
               onClick={(e) => e.stopPropagation()}
             >
               <AnimatePresence mode="wait">
@@ -581,19 +563,26 @@ export function ProjectGallery({ onAskSimilar }: ProjectGalleryProps) {
                   initial={{ opacity: 0, scale: 0.97 }}
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.98 }}
-                  transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-                  className="max-h-full max-w-full flex items-center justify-center"
+                  transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                  className="flex items-center justify-center p-2"
                 >
-                  <ResilientImage
+                  <img
                     src={activeProject.src}
                     alt={activeProject.title}
-                    loading="eager"
-                    className="max-h-[56vh] sm:max-h-[60vh] w-auto max-w-full object-contain rounded-lg shadow-2xl"
+                    onClick={() => setZoom((z) => (z === 1 ? 2 : 1))}
+                    style={{
+                      transform: `scale(${zoom})`,
+                      transformOrigin: 'center center',
+                      transition: 'transform 220ms cubic-bezier(0.16, 1, 0.3, 1)',
+                    }}
+                    className={`max-h-[56vh] sm:max-h-[60vh] w-auto max-w-full object-contain rounded-lg shadow-2xl ${
+                      zoom > 1 ? 'cursor-zoom-out' : 'cursor-zoom-in'
+                    }`}
                   />
                 </motion.div>
               </AnimatePresence>
 
-              {filteredProjects.length > 1 && (
+              {filteredProjects.length > 1 && zoom === 1 && (
                 <>
                   <button
                     type="button"
@@ -604,7 +593,7 @@ export function ProjectGallery({ onAskSimilar }: ProjectGalleryProps) {
                           filteredProjects.length
                       )
                     }
-                    className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/95 hover:bg-white text-[#063059] flex items-center justify-center shadow-lg transition-transform hover:scale-105"
+                    className="fixed left-3 sm:left-5 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/95 hover:bg-white text-[#063059] flex items-center justify-center shadow-lg transition-transform hover:scale-105"
                   >
                     <ChevronLeft className="w-5 h-5" />
                   </button>
@@ -614,7 +603,7 @@ export function ProjectGallery({ onAskSimilar }: ProjectGalleryProps) {
                     onClick={() =>
                       setSelectedIndex((selectedIndex + 1) % filteredProjects.length)
                     }
-                    className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/95 hover:bg-white text-[#063059] flex items-center justify-center shadow-lg transition-transform hover:scale-105"
+                    className="fixed right-3 sm:right-5 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/95 hover:bg-white text-[#063059] flex items-center justify-center shadow-lg transition-transform hover:scale-105"
                   >
                     <ChevronRight className="w-5 h-5" />
                   </button>
@@ -622,12 +611,15 @@ export function ProjectGallery({ onAskSimilar }: ProjectGalleryProps) {
               )}
             </div>
 
-            {/* Bottom Caption + Thumbnail Filmstrip */}
+            {/* Bottom Info + Filmstrip */}
             <div
-              className="mt-4 max-w-5xl w-full mx-auto space-y-4"
+              className="mt-4 max-w-5xl w-full mx-auto space-y-3"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 bg-[#063059]/90 border border-white/10 rounded-lg px-5 py-4">
+              <div
+                className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border border-white/10 rounded-lg px-5 py-3.5"
+                style={{ backgroundColor: 'rgba(6, 48, 89, 0.92)' }}
+              >
                 <div>
                   <h3 className="text-lg sm:text-xl font-medium text-white">
                     {activeProject.title}
@@ -656,12 +648,11 @@ export function ProjectGallery({ onAskSimilar }: ProjectGalleryProps) {
                     }}
                     className="px-5 py-2.5 text-sm font-semibold text-[#041B33] bg-[#E0A938] hover:bg-[#C99226] rounded-md transition-colors whitespace-nowrap"
                   >
-                    Ask about similar work
+                    Quote this service
                   </button>
                 </div>
               </div>
 
-              {/* Filmstrip */}
               {filteredProjects.length > 1 && (
                 <div className="flex items-center gap-2 overflow-x-auto pb-1 justify-start sm:justify-center">
                   {filteredProjects.map((item, idx) => {
@@ -681,6 +672,7 @@ export function ProjectGallery({ onAskSimilar }: ProjectGalleryProps) {
                         <img
                           src={item.src}
                           alt=""
+                          loading="lazy"
                           className="w-full h-full object-cover"
                         />
                       </button>
@@ -718,7 +710,10 @@ export function ProjectGallery({ onAskSimilar }: ProjectGalleryProps) {
               className="w-full max-w-lg bg-white rounded-lg shadow-2xl overflow-hidden"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-[#063059] text-white">
+              <div
+                className="flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-[#063059] text-white"
+                style={{ backgroundColor: '#063059' }}
+              >
                 <h3 className="text-xl font-medium">Add project photo</h3>
                 <button
                   type="button"
@@ -791,7 +786,7 @@ export function ProjectGallery({ onAskSimilar }: ProjectGalleryProps) {
                     htmlFor="upload-category"
                     className="block text-sm font-medium text-slate-800 mb-1.5"
                   >
-                    Category
+                    Service category
                   </label>
                   <select
                     id="upload-category"
@@ -821,7 +816,7 @@ export function ProjectGallery({ onAskSimilar }: ProjectGalleryProps) {
                     rows={2}
                     value={uploadDesc}
                     onChange={(e) => setUploadDesc(e.target.value)}
-                    placeholder="Short description of the glazing or building work"
+                    placeholder="Short description of the work"
                     className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-md focus:outline-none focus:border-[#063059] focus:ring-2 focus:ring-[#063059]/20"
                   />
                 </div>

@@ -1,13 +1,14 @@
-import heroBifoldDoors from '../assets/images/hero_london_bifold_doors_1797693196602.jpg';
-import heroBayWindows from '../assets/images/hero_london_bay_windows_1797693196191.jpg';
-import heroCompositeDoor from '../assets/images/hero_london_composite_door_1797693196425.jpg';
-import heroRoofLantern from '../assets/images/hero_london_roof_lantern_1797693196513.jpg';
+import heroBifoldDoors from '../assets/optimized/hero_bifold_doors.webp';
+import heroBayWindows from '../assets/optimized/hero_bay_windows.webp';
+import heroCompositeDoor from '../assets/optimized/hero_composite_door.webp';
+import heroRoofLantern from '../assets/optimized/hero_roof_lantern.webp';
 
 export const COMPANY = {
   name: 'London Glazing & Construction Ltd',
   shortName: 'London Glazing & Construction',
   logo: '/assets/projects/logo.png',
-  logoWhite: '/assets/projects/logo_white.png',
+  logoWhite: '/assets/projects/logo_hd_header.webp',
+  logoWhiteFallback: '/assets/projects/logo_hd_header.png',
   phonePrimary: '07539 068397',
   phonePrimaryHref: 'tel:07539068397',
   whatsappNumber: '447539068397',
@@ -19,8 +20,31 @@ export const COMPANY = {
   addressNote: 'Address awaiting confirmation',
   mapsUrl:
     'https://www.google.com/maps/search/?api=1&query=8+Cobham+Road+Green+Lane+London+IG3+9JP',
+  mapsEmbedUrl:
+    'https://maps.google.com/maps?q=8+Cobham+Road+Green+Lane+London+IG3+9JP&t=&z=15&ie=UTF8&iwloc=&output=embed',
   experienceYears: 12,
   serviceArea: 'London and surrounding areas',
+} as const;
+
+export const SISTER_DIVISION = {
+  name: 'Adam Removal Logistics',
+  tagline: 'Clearance, corporate and trustworthy',
+  email: 'adamremovallogistics@gmail.com',
+  emailHref: 'mailto:adamremovallogistics@gmail.com',
+  phonePrimary: '+44 07448 168265',
+  phonePrimaryHref: 'tel:+447448168265',
+  phoneSecondary: '+44 07539 068397',
+  phoneSecondaryHref: 'tel:+447539068397',
+  services: [
+    'Home Removal Services',
+    'Office Moves',
+    'Man & Van',
+    'Cost Effective Packages, Moving & Packing',
+    'Furniture Assembly and Disassembly',
+    'Waste & Clearance',
+    'Rubbish Clearance',
+    'Flat Pack Furniture Assembly',
+  ],
 } as const;
 
 export interface HeroSlide {
@@ -89,8 +113,8 @@ export const SERVICES: ServiceItem[] = [
       'Misted unit replacement',
       'Window repairs',
     ],
-    image: '/assets/projects/anthracite_bay_windows.jpg',
-    imageAlt: 'Two-storey anthracite grey bay window installation',
+    image: '/assets/aistudio/3042d079-6b5c-4848-a4ac-637fa3ed196e-upvc-windows-4_bbe65fbf.jpg',
+    imageAlt: 'Double-storey white uPVC bay windows on a London semi-detached home',
     featured: true,
   },
   {
@@ -108,8 +132,8 @@ export const SERVICES: ServiceItem[] = [
       'French doors',
       'Front entrance doors',
     ],
-    image: '/assets/projects/composite_door_porch.jpg',
-    imageAlt: 'Anthracite composite front entrance door with sidelights',
+    image: '/assets/aistudio/8825d81d-b3f1-4c73-bf18-e4c5f91ac186-upvc-doors-2_52dfbfe2.jpg',
+    imageAlt: 'Anthracite front entrance door with frosted sidelights and stainless bar handle',
   },
   {
     id: 'repairs-and-maintenance',
@@ -140,9 +164,25 @@ export const SERVICES: ServiceItem[] = [
       'Juliet balcony facades',
       'Associated building work',
     ],
-    image: '/assets/projects/pyramid_roof_lantern.jpg',
-    imageAlt: 'Black aluminium pyramid roof lantern installed on flat roof',
+    image: '/assets/aistudio/5a4a8d29-2c49-432a-8bac-eed3ae5d09be-aluminium-5_53350054.jpg',
+    imageAlt: 'Black aluminium pyramid roof lantern and rear garden bi-fold doors',
     featured: true,
+  },
+  {
+    id: 'removals-and-clearance',
+    number: '05',
+    title: 'Removals, packing and clearance',
+    summary:
+      'Through our sister division, Adam Removal Logistics, we also provide trusted moving, furniture assembly, and site clearance services across London.',
+    items: [
+      'Home removal services',
+      'Office moves',
+      'Man & van',
+      'Moving & packing packages',
+      'Furniture assembly & disassembly',
+      'Flat pack furniture assembly',
+      'Waste & rubbish clearance',
+    ],
   },
 ];
 
@@ -192,17 +232,15 @@ export const PROCESS_STEPS: ProcessStep[] = [
 
 export type ProjectCategory =
   | 'All'
-  | 'Bi-folds & Extensions'
-  | 'Windows & Bays'
-  | 'Doors & Porches'
-  | 'Roof Lanterns & Skylights';
+  | 'uPVC Windows'
+  | 'Aluminium Glazing'
+  | 'uPVC & Entrance Doors';
 
 export const PROJECT_CATEGORIES: ProjectCategory[] = [
   'All',
-  'Bi-folds & Extensions',
-  'Windows & Bays',
-  'Doors & Porches',
-  'Roof Lanterns & Skylights',
+  'uPVC Windows',
+  'Aluminium Glazing',
+  'uPVC & Entrance Doors',
 ];
 
 export interface ProjectItem {
@@ -212,137 +250,115 @@ export interface ProjectItem {
   serviceRef: string;
   description: string;
   src: string;
+  orientation?: 'landscape' | 'portrait' | 'square';
+  objectPosition?: string;
   isUserAdded?: boolean;
 }
 
 export const INITIAL_PROJECTS: ProjectItem[] = [
   {
-    id: 'bifold-extension-exterior',
-    title: 'Multi-panel aluminium bi-fold doors',
-    category: 'Bi-folds & Extensions',
-    serviceRef: 'Doors',
-    description: 'Wide-span rear extension opening fitted with slimline black aluminium bi-fold doors.',
-    src: '/assets/projects/bifold_extension_exterior.jpg',
-  },
-  {
-    id: 'bifold-extension-interior',
-    title: 'Rear extension glazing — interior view',
-    category: 'Bi-folds & Extensions',
-    serviceRef: 'Doors',
-    description: 'View from inside a newly constructed extension framing the garden through dark aluminium glazing.',
-    src: '/assets/projects/bifold_extension_interior.jpg',
-  },
-  {
-    id: 'bifold-white-closed',
-    title: 'Three-panel bi-fold doors (closed)',
-    category: 'Bi-folds & Extensions',
-    serviceRef: 'Doors',
-    description: 'On-site installation of a white-framed, black-bordered three-leaf bi-fold set.',
-    src: '/assets/projects/bifold_white_closed.jpg',
-  },
-  {
-    id: 'bifold-white-open',
-    title: 'Three-panel bi-fold doors (fully open)',
-    category: 'Bi-folds & Extensions',
-    serviceRef: 'Doors',
-    description: 'The same three-leaf bi-fold folded neatly to one side for unobstructed garden access.',
-    src: '/assets/projects/bifold_white_open.jpg',
-  },
-  {
-    id: 'bifold-rendered-rear',
-    title: 'Rendered rear extension sliding/bi-fold frame',
-    category: 'Bi-folds & Extensions',
-    serviceRef: 'Doors',
-    description: 'Dark-framed rear doors integrated into a newly rendered rear facade.',
-    src: '/assets/projects/bifold_rendered_rear.jpg',
-  },
-  {
-    id: 'anthracite-bay-windows',
-    title: 'Double-storey anthracite bay windows',
-    category: 'Windows & Bays',
+    id: 'upvc-windows-1',
+    title: 'White uPVC bay & casement windows',
+    category: 'uPVC Windows',
     serviceRef: 'Windows and glazing',
-    description: 'Replacement ground and first-floor curved bay windows finished in anthracite grey.',
-    src: '/assets/projects/anthracite_bay_windows.jpg',
+    description:
+      'Traditional red-brick London terrace upgraded with energy-efficient white uPVC ground-floor bay and matching first-floor casement windows.',
+    src: '/assets/aistudio/d625a9f2-276a-4b43-9b90-393dc600a4e2-upvc-windows-1_834c9b98.jpg',
+    orientation: 'landscape',
   },
   {
-    id: 'white-bay-facade',
-    title: 'Full-front white bay window replacement',
-    category: 'Windows & Bays',
+    id: 'upvc-windows-2',
+    title: 'Vertical sliding sash uPVC window',
+    category: 'uPVC Windows',
     serviceRef: 'Windows and glazing',
-    description: 'Coordinated upper and lower bay window upgrade across the front elevation.',
-    src: '/assets/projects/white_bay_facade.jpg',
+    description:
+      'Period-style white uPVC sash window bringing heritage proportions, easy cleaning, and modern double-glazed insulation to a London living room.',
+    src: '/assets/aistudio/1a183836-7fbb-4bbd-a8d9-4952f453f403-upvc-windows-2_39ab59e5.jpg',
+    orientation: 'portrait',
   },
   {
-    id: 'juliet-balcony-facade',
-    title: 'Front elevation windows & Juliet balcony',
-    category: 'Windows & Bays',
+    id: 'upvc-windows-3',
+    title: 'Anthracite uPVC handle & double-glazed seal detail',
+    category: 'uPVC Windows',
+    serviceRef: 'Windows and glazing',
+    description:
+      'Close-up finish of a textured anthracite grey uPVC frame fitted with a key-locking polished chrome handle and warm-edge sealed unit.',
+    src: '/assets/aistudio/7fa710c2-8c40-45eb-b166-12bdb4d100e3-upvc-windows-3_b98da766.jpg',
+    orientation: 'square',
+  },
+  {
+    id: 'upvc-windows-4',
+    title: 'Double-storey white uPVC bay windows',
+    category: 'uPVC Windows',
+    serviceRef: 'Windows and glazing',
+    description:
+      'Coordinated upper and lower curved bay window replacement across a 1930s London semi-detached frontage.',
+    src: '/assets/aistudio/3042d079-6b5c-4848-a4ac-637fa3ed196e-upvc-windows-4_bbe65fbf.jpg',
+    orientation: 'landscape',
+  },
+  {
+    id: 'upvc-windows-5',
+    title: 'Anthracite tilt-and-turn kitchen window',
+    category: 'uPVC Windows',
+    serviceRef: 'Windows and glazing',
+    description:
+      'Smooth-finish dark anthracite uPVC tilt-and-turn window opening inward for effortless ventilation and easy cleaning above the sink.',
+    src: '/assets/aistudio/c88dc09b-62eb-42cb-aba7-b606d9ab41f2-upvc-windows-5_53f38f75.jpg',
+    orientation: 'portrait',
+    objectPosition: 'center 40%',
+  },
+  {
+    id: 'aluminium-2',
+    title: 'Full-height black aluminium staircase window',
+    category: 'Aluminium Glazing',
+    serviceRef: 'Windows and glazing',
+    description:
+      'Slimline black aluminium floor-to-ceiling fixed glazing flooding a modern staircase landing with natural garden daylight.',
+    src: '/assets/aistudio/b0ce292c-f835-4cd5-9b07-0776a39b9579-aluminium-2_01fb8002.jpg',
+    orientation: 'portrait',
+    objectPosition: 'center 42%',
+  },
+  {
+    id: 'aluminium-3',
+    title: 'Anodised aluminium mitred frame detail',
+    category: 'Aluminium Glazing',
+    serviceRef: 'Windows and glazing',
+    description:
+      'Precision-mitred metallic grey aluminium corner joint showcasing ultra-slim architectural sightlines and flush glazing gaskets.',
+    src: '/assets/aistudio/e56b4013-209e-4583-9392-e76d17bac1ba-aluminium-3_3accc279.jpg',
+    orientation: 'square',
+  },
+  {
+    id: 'aluminium-5',
+    title: 'Aluminium pyramid roof lantern & bi-fold doors',
+    category: 'Aluminium Glazing',
     serviceRef: 'Roof lanterns, porches and building work',
-    description: 'Multi-level residential glazing and French doors framed behind steel balconies.',
-    src: '/assets/projects/juliet_balcony_facade.jpg',
+    description:
+      'Dark aluminium structural roof lantern paired with matching garden-facing bi-fold doors in a bright open-plan dining extension.',
+    src: '/assets/aistudio/5a4a8d29-2c49-432a-8bac-eed3ae5d09be-aluminium-5_53350054.jpg',
+    orientation: 'portrait',
+    objectPosition: 'center 45%',
   },
   {
-    id: 'black-front-door',
-    title: 'Traditional black glazed entrance door',
-    category: 'Doors & Porches',
+    id: 'upvc-doors-1',
+    title: 'White uPVC French patio doors',
+    category: 'uPVC & Entrance Doors',
     serviceRef: 'Doors',
-    description: 'Classic double-glazed black front door fitted carefully within period stone surrounds.',
-    src: '/assets/projects/black_front_door.jpg',
+    description:
+      'Wide-opening white uPVC double French doors connecting an interior living space seamlessly to a walled London brick garden.',
+    src: '/assets/aistudio/c9b382ac-5b07-44d7-b7b7-03a39ae979cb-upvc-doors-1_2f57bae3.jpg',
+    orientation: 'landscape',
   },
   {
-    id: 'white-door-interior',
-    title: 'Interior entrance door & sidelights',
-    category: 'Doors & Porches',
+    id: 'upvc-doors-2',
+    title: 'Anthracite entrance door with frosted sidelights',
+    category: 'uPVC & Entrance Doors',
     serviceRef: 'Doors',
-    description: 'White entrance door with leaded glazed panels and full-height frosted sidelights.',
-    src: '/assets/projects/white_door_interior.jpg',
-  },
-  {
-    id: 'anthracite-brick-porch',
-    title: 'Tiled-roof dark grey enclosed porch',
-    category: 'Doors & Porches',
-    serviceRef: 'Roof lanterns, porches and building work',
-    description: 'Full porch glazing with anthracite double doors, top openers, and pitched tiled roof.',
-    src: '/assets/projects/anthracite_brick_porch.jpg',
-  },
-  {
-    id: 'composite-door-porch',
-    title: 'Contemporary composite front door',
-    category: 'Doors & Porches',
-    serviceRef: 'Doors',
-    description: 'Modern grooved anthracite composite door paired with patterned glass sidelights and transom.',
-    src: '/assets/projects/composite_door_porch.jpg',
-  },
-  {
-    id: 'white-upvc-porch',
-    title: 'White uPVC porch enclosure',
-    category: 'Doors & Porches',
-    serviceRef: 'Roof lanterns, porches and building work',
-    description: 'Bright uPVC front porch featuring decorative central door glass and Georgian bar windows.',
-    src: '/assets/projects/white_upvc_porch.jpg',
-  },
-  {
-    id: 'pyramid-roof-lantern',
-    title: 'Pyramid roof lantern',
-    category: 'Roof Lanterns & Skylights',
-    serviceRef: 'Roof lanterns, porches and building work',
-    description: 'Black-framed pyramid roof lantern bringing overhead daylight into a rear flat-roof extension.',
-    src: '/assets/projects/pyramid_roof_lantern.jpg',
-  },
-  {
-    id: 'flat-roof-skylight-side',
-    title: 'Recessed flat roof skylight',
-    category: 'Roof Lanterns & Skylights',
-    serviceRef: 'Roof lanterns, porches and building work',
-    description: 'Flush-mounted low-profile skylight set cleanly against a rendered side wall.',
-    src: '/assets/projects/flat_roof_skylight_side.jpg',
-  },
-  {
-    id: 'flat-roof-skylight-deck',
-    title: 'Architectural flat glass roof light',
-    category: 'Roof Lanterns & Skylights',
-    serviceRef: 'Roof lanterns, porches and building work',
-    description: 'Oversized black-bordered roof light installed cleanly during flat-roof construction.',
-    src: '/assets/projects/flat_roof_skylight_deck.jpg',
+    description:
+      'Contemporary vertical-grooved anthracite front entrance door flanked by full-height frosted sidelights and a long brushed steel pull handle.',
+    src: '/assets/aistudio/8825d81d-b3f1-4c73-bf18-e4c5f91ac186-upvc-doors-2_52dfbfe2.jpg',
+    orientation: 'portrait',
+    objectPosition: 'center 35%',
   },
 ];
 
@@ -366,6 +382,11 @@ export const FAQS: FaqItem[] = [
     question: 'Do you undertake building work?',
     answer:
       'Yes. Alongside glazing, windows, and doors, our management brings 12 years of experience across glazing and construction, covering porches, structural openings, roof lantern installations, and associated building work.',
+  },
+  {
+    question: 'Do you also offer removals, packing, and rubbish clearance?',
+    answer:
+      'Yes. Through our sister division, Adam Removal Logistics (adamremovallogistics@gmail.com), we handle home removals, office moves, man & van hire, moving & packing packages, furniture assembly/disassembly, and waste or rubbish clearance.',
   },
   {
     question: 'Do you cover areas outside London?',

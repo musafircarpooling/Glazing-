@@ -92,7 +92,7 @@ export function Navbar({ onRequestQuote }: NavbarProps) {
         style={{ backgroundColor: '#063059' }}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[68px] md:h-[78px] flex items-center justify-between gap-8">
-          {/* Zone 1: True transparent white-and-gold PNG logo directly on #063059 */}
+          {/* Zone 1: Uploaded HD transparent logo directly on #063059 */}
           <a
             href="#top"
             aria-label={COMPANY.name}
@@ -101,8 +101,16 @@ export function Navbar({ onRequestQuote }: NavbarProps) {
             <img
               src={COMPANY.logoWhite}
               alt={COMPANY.name}
+              decoding="async"
+              fetchPriority="high"
               referrerPolicy="no-referrer"
-              className="h-10 sm:h-11 md:h-12 w-auto object-contain block transition-opacity hover:opacity-90"
+              onError={(e) => {
+                const img = e.currentTarget;
+                if (!img.src.endsWith('.png')) {
+                  img.src = COMPANY.logoWhiteFallback;
+                }
+              }}
+              className="h-10 sm:h-11 md:h-[52px] w-auto object-contain block transition-opacity hover:opacity-90"
             />
           </a>
 
