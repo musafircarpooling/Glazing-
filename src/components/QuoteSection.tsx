@@ -184,7 +184,7 @@ export function QuoteSection({
               until you press Send there. You can add photos or video in the same chat.
             </p>
 
-            <dl className="mt-10 space-y-5 border-t border-white/15 pt-8 text-sm">
+            <dl className="mt-10 space-y-5 border-t border-white/20 pt-8 text-sm">
               <div>
                 <dt className="text-[#E0A938] font-medium">Direct telephone</dt>
                 <dd className="mt-1 flex flex-wrap gap-x-5 gap-y-1 font-mono tabular-nums text-white text-base">

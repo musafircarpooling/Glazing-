@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowRight, ChevronDown, HardHat, Phone } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, HardHat, Phone } from 'lucide-react';
 import { COMPANY, HERO_SLIDES } from '../data/company';
 import { ResilientImage } from './ResilientImage';
 
@@ -18,30 +18,37 @@ export function HeroSlideshow({ onRequestQuote }: HeroSlideshowProps) {
       setSlideIndex((prev) => (prev + 1) % HERO_SLIDES.length);
     }, SLIDE_DURATION_MS);
     return () => window.clearInterval(timer);
-  }, []);
+  }, [slideIndex]);
 
   const current = HERO_SLIDES[slideIndex];
 
+  const goPrev = () =>
+    setSlideIndex((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length);
+  const goNext = () => setSlideIndex((prev) => (prev + 1) % HERO_SLIDES.length);
+
   return (
-    <section className="relative bg-[#041B33] text-white overflow-hidden">
-      {/* Continuously gliding & cross-fading full-bleed architectural slideshow (matched to attached video) */}
+    <section
+      className="relative bg-[#041B33] text-white overflow-hidden"
+      style={{ backgroundColor: '#041B33' }}
+    >
+      {/* Full-bleed HD London windows & doors slideshow with smooth glide & cross-fade */}
       <div className="absolute inset-0 overflow-hidden">
         <AnimatePresence initial={false} mode="sync">
           <motion.div
             key={current.src}
             initial={{
               opacity: 0,
-              scale: 1.04,
-              x: current.panDirection === 'left' ? '2%' : '-2%',
+              scale: 1.03,
+              x: current.panDirection === 'left' ? '1.5%' : '-1.5%',
             }}
             animate={{
               opacity: 1,
-              scale: 1.12,
-              x: current.panDirection === 'left' ? '-2.5%' : '2.5%',
+              scale: 1.09,
+              x: current.panDirection === 'left' ? '-1.8%' : '1.8%',
             }}
             exit={{ opacity: 0 }}
             transition={{
-              opacity: { duration: 1.1, ease: 'easeInOut' },
+              opacity: { duration: 1.0, ease: 'easeInOut' },
               scale: { duration: 7.5, ease: 'linear' },
               x: { duration: 7.5, ease: 'linear' },
             }}
@@ -51,28 +58,37 @@ export function HeroSlideshow({ onRequestQuote }: HeroSlideshowProps) {
               src={current.src}
               alt={current.alt}
               loading="eager"
-              className="w-full h-full object-cover"
+              className="w-full h-full object-cover object-center"
             />
           </motion.div>
         </AnimatePresence>
 
-        {/* Measured architectural contrast scrim */}
+        {/* Explicit RGBA directional scrim — guarantees crisp contrast over bright London skies & windows */}
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-[#041B33]/88 via-[#063059]/68 to-[#041B33]/58"
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background:
+              'linear-gradient(102deg, rgba(4, 27, 51, 0.92) 0%, rgba(6, 48, 89, 0.78) 44%, rgba(4, 27, 51, 0.34) 100%)',
+          }}
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 blueprint-grid-dark opacity-60"
+          className="absolute inset-x-0 bottom-0 h-40 pointer-events-none"
+          style={{
+            background:
+              'linear-gradient(to top, rgba(4, 27, 51, 0.85) 0%, rgba(4, 27, 51, 0) 100%)',
+          }}
         />
       </div>
 
-      {/* Hero foreground content */}
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-28 lg:py-32">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          <div className="lg:col-span-8">
+      {/* Desktop & Mobile Hero Composition */}
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-10 sm:pt-24 sm:pb-12 lg:pt-28 lg:pb-14 min-h-[540px] lg:min-h-[600px] xl:min-h-[640px] flex flex-col justify-between">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center my-auto">
+          {/* Left Typography & CTAs */}
+          <div className="lg:col-span-7 xl:col-span-7">
             <motion.p
-              initial={{ opacity: 0, y: 14 }}
+              initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
               className="inline-flex items-center gap-2 text-sm font-semibold text-[#E0A938] tracking-wide mb-5"
@@ -85,7 +101,8 @@ export function HeroSlideshow({ onRequestQuote }: HeroSlideshowProps) {
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.55, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-              className="text-[clamp(2.35rem,4.7vw,4.1rem)] font-medium leading-[1.06] tracking-tight text-white max-w-3xl"
+              className="text-[clamp(2.35rem,4.6vw,4.05rem)] font-medium leading-[1.06] tracking-tight text-white max-w-2xl"
+              style={{ textShadow: '0 2px 18px rgba(3, 18, 36, 0.45)' }}
             >
               Transforming homes through quality glazing and construction
             </motion.h1>
@@ -95,9 +112,11 @@ export function HeroSlideshow({ onRequestQuote }: HeroSlideshowProps) {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.55, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
               className="mt-6 text-base sm:text-lg leading-relaxed text-slate-100 max-w-xl"
+              style={{ textShadow: '0 1px 10px rgba(3, 18, 36, 0.4)' }}
             >
-              With 12 years of industry experience behind our team, we deliver glazing,
-              window, door and building work across London and surrounding areas.
+              With 12 years of industry experience behind our team, we deliver uPVC &amp;
+              aluminium windows, bi-fold doors, composite entrances and building work
+              across London and surrounding areas.
             </motion.p>
 
             <motion.div
@@ -116,34 +135,92 @@ export function HeroSlideshow({ onRequestQuote }: HeroSlideshowProps) {
               </button>
               <a
                 href="#projects"
-                className="px-6 py-3.5 text-sm font-semibold text-white border border-white/45 hover:border-[#E0A938] hover:bg-white/10 rounded-md transition-colors whitespace-nowrap"
+                className="px-6 py-3.5 text-sm font-semibold text-white border border-white/50 hover:border-[#E0A938] hover:bg-white/10 rounded-md transition-colors whitespace-nowrap"
               >
                 See our work
               </a>
               <a
                 href={COMPANY.phonePrimaryHref}
-                className="inline-flex items-center gap-2 px-2 py-3 text-sm font-mono font-medium text-blue-100 hover:text-[#E0A938] transition-colors whitespace-nowrap tabular-nums"
+                className="inline-flex items-center gap-2 px-2 py-3 text-sm font-mono font-semibold text-white hover:text-[#E0A938] transition-colors whitespace-nowrap tabular-nums"
               >
                 <Phone className="w-4 h-4 text-[#E0A938]" />
                 {COMPANY.phonePrimary}
               </a>
             </motion.div>
           </div>
+
+          {/* Right Desktop Slide Navigation Controls (keeps HD background completely open & unobstructed) */}
+          <div className="hidden lg:flex lg:col-span-5 flex-col items-end justify-end self-end">
+            <div
+              className="rounded-xl p-4 border border-white/20 backdrop-blur-md max-w-sm w-full shadow-2xl"
+              style={{ backgroundColor: 'rgba(4, 27, 51, 0.72)' }}
+            >
+              <div className="flex items-center justify-between gap-3 mb-2">
+                <span className="text-xs font-semibold text-[#E0A938] uppercase tracking-wider">
+                  Featured London Showcase
+                </span>
+                <span className="text-xs font-mono text-slate-200 tabular-nums">
+                  0{slideIndex + 1} / 0{HERO_SLIDES.length}
+                </span>
+              </div>
+              <AnimatePresence mode="wait">
+                <motion.p
+                  key={current.caption}
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.25 }}
+                  className="text-sm leading-snug text-white min-h-[40px]"
+                >
+                  {current.caption}
+                </motion.p>
+              </AnimatePresence>
+
+              {/* Clickable HD slide thumbnails */}
+              <div className="mt-3 grid grid-cols-4 gap-2">
+                {HERO_SLIDES.map((slide, idx) => {
+                  const isActive = idx === slideIndex;
+                  return (
+                    <button
+                      key={slide.src}
+                      type="button"
+                      onClick={() => setSlideIndex(idx)}
+                      aria-label={`View ${slide.shortLabel}`}
+                      className={`group relative aspect-[16/10] rounded overflow-hidden border-2 transition-all ${
+                        isActive
+                          ? 'border-[#E0A938] scale-[1.03]'
+                          : 'border-white/20 opacity-65 hover:opacity-100'
+                      }`}
+                    >
+                      <img
+                        src={slide.src}
+                        alt=""
+                        className="w-full h-full object-cover"
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
         </div>
 
-        {/* Slide caption + animated progress indicators */}
-        <div className="mt-14 pt-6 border-t border-white/15 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
+        {/* Bottom slide progress bar + desktop arrows */}
+        <div className="mt-10 pt-5 border-t border-white/20 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-2.5 min-w-0">
             {HERO_SLIDES.map((slide, idx) => {
               const isActive = idx === slideIndex;
               return (
                 <button
-                  key={slide.src}
+                  key={slide.shortLabel}
                   type="button"
                   onClick={() => setSlideIndex(idx)}
-                  aria-label={`Show slide ${idx + 1}: ${slide.caption}`}
-                  className="group relative h-2 rounded-full overflow-hidden bg-white/25 transition-all"
-                  style={{ width: isActive ? 48 : 20 }}
+                  aria-label={`Show slide ${idx + 1}: ${slide.shortLabel}`}
+                  className="relative h-1.5 rounded-full overflow-hidden transition-all shrink-0"
+                  style={{
+                    width: isActive ? 48 : 20,
+                    backgroundColor: 'rgba(255, 255, 255, 0.30)',
+                  }}
                 >
                   {isActive && (
                     <motion.span
@@ -157,33 +234,29 @@ export function HeroSlideshow({ onRequestQuote }: HeroSlideshowProps) {
                 </button>
               );
             })}
-            <AnimatePresence mode="wait">
-              <motion.span
-                key={current.caption}
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.25 }}
-                className="ml-2 text-xs font-medium text-slate-200 tracking-wide"
-              >
-                {current.caption}
-              </motion.span>
-            </AnimatePresence>
+            <span className="ml-2 text-xs font-medium text-white truncate">
+              {current.shortLabel}
+            </span>
           </div>
 
-          <a
-            href="#about"
-            aria-label="Scroll to About Us"
-            className="hidden sm:inline-flex items-center gap-1.5 text-xs text-slate-200 hover:text-[#E0A938] transition-colors"
-          >
-            <span>Scroll to explore</span>
-            <motion.span
-              animate={{ y: [0, 4, 0] }}
-              transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={goPrev}
+              aria-label="Previous hero photo"
+              className="w-9 h-9 rounded-full border border-white/30 hover:border-[#E0A938] hover:bg-white/10 text-white inline-flex items-center justify-center transition-colors"
             >
-              <ChevronDown className="w-4 h-4" />
-            </motion.span>
-          </a>
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={goNext}
+              aria-label="Next hero photo"
+              className="w-9 h-9 rounded-full border border-white/30 hover:border-[#E0A938] hover:bg-white/10 text-white inline-flex items-center justify-center transition-colors"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
         </div>
       </div>
     </section>

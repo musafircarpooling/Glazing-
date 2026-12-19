@@ -87,7 +87,7 @@ function BifoldComparisonShowcase({ onEnquire }: { onEnquire: () => void }) {
           </p>
         </div>
 
-        <div className="mt-6 flex flex-wrap items-center gap-4 pt-5 border-t border-white/15">
+        <div className="mt-6 flex flex-wrap items-center gap-4 pt-5 border-t border-white/20">
           <div className="flex items-center gap-2 text-xs text-slate-200">
             <ArrowLeftRight className="w-4 h-4 text-[#E0A938]" />
             <span>Slide to compare</span>
@@ -123,10 +123,16 @@ function BifoldComparisonShowcase({ onEnquire }: { onEnquire: () => void }) {
         </div>
 
         {/* Labels */}
-        <span className="pointer-events-none absolute top-3 left-3 text-xs font-semibold text-white bg-[#041B33]/80 backdrop-blur-xs px-2.5 py-1 rounded">
+        <span
+          className="pointer-events-none absolute top-3 left-3 text-xs font-semibold text-white px-2.5 py-1 rounded backdrop-blur-sm"
+          style={{ backgroundColor: 'rgba(4, 27, 51, 0.82)' }}
+        >
           Closed
         </span>
-        <span className="pointer-events-none absolute top-3 right-3 text-xs font-semibold text-white bg-[#041B33]/80 backdrop-blur-xs px-2.5 py-1 rounded">
+        <span
+          className="pointer-events-none absolute top-3 right-3 text-xs font-semibold text-white px-2.5 py-1 rounded backdrop-blur-sm"
+          style={{ backgroundColor: 'rgba(4, 27, 51, 0.82)' }}
+        >
           Fully Open
         </span>
 
@@ -490,7 +496,11 @@ export function ProjectGallery({ onAskSimilar }: ProjectGalleryProps) {
                 {/* Architectural measured contrast overlay */}
                 <div
                   aria-hidden="true"
-                  className="absolute inset-0 bg-gradient-to-t from-[#041B33]/92 via-[#041B33]/35 to-transparent opacity-90 group-hover:opacity-100 transition-opacity duration-300"
+                  className="absolute inset-0 opacity-90 group-hover:opacity-100 transition-opacity duration-300"
+                  style={{
+                    background:
+                      'linear-gradient(to top, rgba(4, 27, 51, 0.92) 0%, rgba(4, 27, 51, 0.36) 45%, rgba(4, 27, 51, 0) 100%)',
+                  }}
                 />
 
                 {/* Top-right expand affordance */}
@@ -534,7 +544,8 @@ export function ProjectGallery({ onAskSimilar }: ProjectGalleryProps) {
             role="dialog"
             aria-modal="true"
             aria-label={activeProject.title}
-            className="fixed inset-0 z-50 flex flex-col justify-between bg-[#031325]/96 backdrop-blur-sm p-3 sm:p-5"
+            className="fixed inset-0 z-50 flex flex-col justify-between backdrop-blur-sm p-3 sm:p-5"
+            style={{ backgroundColor: 'rgba(3, 19, 37, 0.96)' }}
             onClick={() => setSelectedIndex(null)}
           >
             {/* Top Bar */}
@@ -694,7 +705,8 @@ export function ProjectGallery({ onAskSimilar }: ProjectGalleryProps) {
             role="dialog"
             aria-modal="true"
             aria-label="Add project photo"
-            className="fixed inset-0 z-50 flex items-center justify-center bg-[#041B33]/85 p-4"
+            className="fixed inset-0 z-50 flex items-center justify-center p-4"
+            style={{ backgroundColor: 'rgba(4, 27, 51, 0.85)' }}
             onClick={resetUploadModal}
           >
             <motion.div

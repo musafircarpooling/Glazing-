@@ -180,7 +180,7 @@ export default function App() {
                             delay: idx * 0.06,
                             ease: [0.16, 1, 0.3, 1],
                           }}
-                          className="bg-white/85 backdrop-blur-xs border border-slate-200/90 rounded-lg p-4 shadow-xs"
+                          className="bg-white/90 backdrop-blur-sm border border-slate-200 rounded-lg p-4 shadow-sm"
                         >
                           <div className="w-9 h-9 rounded-md bg-[#052647] text-[#E0A938] flex items-center justify-center mb-3">
                             <Icon className="w-4 h-4" />
@@ -347,7 +347,7 @@ export default function App() {
                 </h2>
               </motion.div>
 
-              <ol className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 border-t border-white/15 pt-10">
+              <ol className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 border-t border-white/20 pt-10">
                 {PROCESS_STEPS.map((item, idx) => {
                   const Icon = PROCESS_ICONS[idx % PROCESS_ICONS.length];
                   return (
@@ -361,10 +361,10 @@ export default function App() {
                         delay: idx * 0.05,
                         ease: [0.16, 1, 0.3, 1],
                       }}
-                      className="flex flex-col bg-[#052647]/70 border border-white/10 hover:border-[#E0A938]/50 rounded-lg p-5 transition-colors"
+                      className="flex flex-col bg-[#063059] border border-white/10 hover:border-[#E0A938]/50 rounded-lg p-5 transition-colors"
                     >
                       <div className="flex items-center justify-between gap-2 mb-4">
-                        <div className="w-10 h-10 rounded-md bg-[#E0A938]/15 border border-[#E0A938]/30 text-[#E0A938] flex items-center justify-center">
+                        <div className="w-10 h-10 rounded-md bg-[#E0A938]/20 border border-[#E0A938]/40 text-[#E0A938] flex items-center justify-center">
                           <Icon className="w-5 h-5" />
                         </div>
                         <span className="font-mono text-sm text-blue-200/70 tabular-nums">
@@ -423,7 +423,7 @@ export default function App() {
                 <h2 className="text-3xl font-medium tracking-tight text-[#052647]">
                   Customer reviews
                 </h2>
-                <div className="mt-6 bg-white border border-slate-200 rounded-lg p-6 sm:p-8 shadow-xs">
+                <div className="mt-6 bg-white border border-slate-200 rounded-lg p-6 sm:p-8 shadow-sm">
                   <div className="w-10 h-10 rounded-md bg-[#052647] text-[#E0A938] flex items-center justify-center mb-4">
                     <MessageSquareQuote className="w-5 h-5" />
                   </div>

@@ -67,7 +67,7 @@ export function WhatsAppPopup() {
 
             {/* Body */}
             <div className="p-4 bg-[#F4F6F9] space-y-3">
-              <div className="bg-white border border-slate-200/80 rounded-lg rounded-tl-sm px-3.5 py-2.5 text-sm leading-relaxed text-slate-700 shadow-xs">
+              <div className="bg-white border border-slate-200 rounded-lg rounded-tl-sm px-3.5 py-2.5 text-sm leading-relaxed text-slate-700 shadow-sm">
                 Hi! Tell us about your windows, doors, glazing repair, porch or building
                 work. You can also send photos directly in the WhatsApp chat.
               </div>

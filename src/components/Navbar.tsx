@@ -15,7 +15,7 @@ const NAV_LINKS = [
   { label: 'Contact', href: '#contact' },
 ];
 
-/** Morphing 3-bar hamburger to X icon inspired by the attached sample video */
+/** Morphing 3-bar hamburger to X icon matching the attached sample video */
 function MorphingMenuIcon({ open }: { open: boolean }) {
   return (
     <span aria-hidden="true" className="relative block w-6 h-5">
@@ -49,10 +49,13 @@ export function Navbar({ onRequestQuote }: NavbarProps) {
 
   return (
     <>
-      {/* Thin deep midnight utility strip matching reference video */}
-      <div className="bg-[#041B33] text-white border-b border-white/10">
+      {/* Top deep midnight utility bar (solid color — zero fragile opacity modifiers) */}
+      <div
+        className="bg-[#041B33] text-white border-b border-white/10"
+        style={{ backgroundColor: '#041B33' }}
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-9 flex items-center justify-between gap-4 text-xs sm:text-[13px]">
-          <div className="flex items-center gap-4 min-w-0">
+          <div className="flex items-center gap-5 min-w-0">
             <a
               href={COMPANY.phonePrimaryHref}
               className="inline-flex items-center gap-1.5 font-mono tabular-nums text-white hover:text-[#E0A938] transition-colors whitespace-nowrap"
@@ -62,26 +65,34 @@ export function Navbar({ onRequestQuote }: NavbarProps) {
             </a>
             <a
               href={COMPANY.phoneSecondaryHref}
-              className="hidden sm:inline-flex items-center gap-1.5 font-mono tabular-nums text-slate-300 hover:text-[#E0A938] transition-colors whitespace-nowrap"
+              className="hidden sm:inline-flex items-center gap-1.5 font-mono tabular-nums text-slate-200 hover:text-[#E0A938] transition-colors whitespace-nowrap"
             >
               {COMPANY.phoneSecondary}
             </a>
           </div>
 
-          <a
-            href={COMPANY.emailHref}
-            className="inline-flex items-center gap-1.5 text-slate-200 hover:text-[#E0A938] transition-colors truncate"
-          >
-            <Mail className="w-3.5 h-3.5 text-[#E0A938] shrink-0" />
-            <span className="truncate">{COMPANY.email}</span>
-          </a>
+          <div className="flex items-center gap-5 min-w-0">
+            <span className="hidden lg:inline text-slate-300 whitespace-nowrap">
+              {COMPANY.serviceArea} · Free quotations
+            </span>
+            <a
+              href={COMPANY.emailHref}
+              className="inline-flex items-center gap-1.5 text-slate-100 hover:text-[#E0A938] transition-colors truncate"
+            >
+              <Mail className="w-3.5 h-3.5 text-[#E0A938] shrink-0" />
+              <span className="truncate">{COMPANY.email}</span>
+            </a>
+          </div>
         </div>
       </div>
 
-      {/* Sticky marine navy header (#063059) with transparent white PNG logo directly on BG */}
-      <header className="sticky top-0 z-40 bg-[#063059]/98 backdrop-blur-sm border-b border-white/10 shadow-[0_6px_20px_rgba(3,25,46,0.28)]">
+      {/* Sticky solid marine navy header (#063059) — bulletproof across all Tailwind & Netlify builds */}
+      <header
+        className="sticky top-0 z-40 bg-[#063059] border-b border-white/10 shadow-lg"
+        style={{ backgroundColor: '#063059' }}
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[68px] md:h-[78px] flex items-center justify-between gap-8">
-          {/* Zone 1: True transparent white PNG logo directly on the navy background */}
+          {/* Zone 1: True transparent white-and-gold PNG logo directly on #063059 */}
           <a
             href="#top"
             aria-label={COMPANY.name}
@@ -98,13 +109,13 @@ export function Navbar({ onRequestQuote }: NavbarProps) {
           {/* Zone 2: Clean single-line text links */}
           <nav
             aria-label="Primary navigation"
-            className="hidden md:flex items-center gap-7 text-sm font-medium text-slate-100"
+            className="hidden md:flex items-center gap-8 text-sm font-medium text-white"
           >
             {NAV_LINKS.map((link) => (
               <a
                 key={link.href}
                 href={link.href}
-                className="whitespace-nowrap shrink-0 hover:text-[#E0A938] underline-offset-8 hover:underline decoration-[#E0A938] decoration-2 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E0A938] rounded-sm py-1"
+                className="whitespace-nowrap shrink-0 text-white hover:text-[#E0A938] underline-offset-8 hover:underline decoration-[#E0A938] decoration-2 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E0A938] rounded-sm py-1"
               >
                 {link.label}
               </a>
@@ -134,7 +145,7 @@ export function Navbar({ onRequestQuote }: NavbarProps) {
           </button>
         </div>
 
-        {/* Slide-down Deep Navy Mobile Drawer matching attached sample video */}
+        {/* Slide-down Solid Deep Navy Mobile Drawer */}
         <AnimatePresence>
           {menuOpen && (
             <motion.div
@@ -144,6 +155,7 @@ export function Navbar({ onRequestQuote }: NavbarProps) {
               exit={{ opacity: 0, height: 0 }}
               transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
               className="md:hidden absolute inset-x-0 top-full bg-[#063059] border-t border-white/10 overflow-hidden shadow-2xl"
+              style={{ backgroundColor: '#063059' }}
             >
               <nav
                 aria-label="Mobile navigation"
@@ -160,7 +172,6 @@ export function Navbar({ onRequestQuote }: NavbarProps) {
                   Home
                 </motion.a>
 
-                {/* Expandable Our Services matching sample video */}
                 <motion.div
                   initial={{ opacity: 0, x: -12 }}
                   animate={{ opacity: 1, x: 0 }}

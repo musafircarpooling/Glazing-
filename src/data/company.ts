@@ -1,3 +1,8 @@
+import heroBifoldDoors from '../assets/images/hero_london_bifold_doors_1797693196602.jpg';
+import heroBayWindows from '../assets/images/hero_london_bay_windows_1797693196191.jpg';
+import heroCompositeDoor from '../assets/images/hero_london_composite_door_1797693196425.jpg';
+import heroRoofLantern from '../assets/images/hero_london_roof_lantern_1797693196513.jpg';
+
 export const COMPANY = {
   name: 'London Glazing & Construction Ltd',
   shortName: 'London Glazing & Construction',
@@ -21,33 +26,38 @@ export const COMPANY = {
 export interface HeroSlide {
   src: string;
   alt: string;
+  shortLabel: string;
   caption: string;
   panDirection: 'left' | 'right';
 }
 
 export const HERO_SLIDES: HeroSlide[] = [
   {
-    src: '/assets/projects/bifold_extension_interior.jpg',
-    alt: 'Rear extension glazing framing a London garden',
-    caption: 'Rear extension glazing',
+    src: heroBifoldDoors,
+    alt: 'London terraced house rear extension with wide-open anthracite aluminium and uPVC bi-fold doors',
+    shortLabel: 'Bi-Fold Doors',
+    caption: 'Anthracite uPVC & aluminium bi-fold doors for London extensions',
     panDirection: 'left',
   },
   {
-    src: '/assets/projects/bifold_extension_exterior.jpg',
-    alt: 'Multi-panel black aluminium bi-fold doors installed across extension opening',
-    caption: 'Aluminium bi-fold doors',
+    src: heroBayWindows,
+    alt: 'Traditional London brick home with double-storey anthracite grey uPVC bay windows',
+    shortLabel: 'Bay Windows',
+    caption: 'Energy-efficient double-glazed bay windows for period London homes',
     panDirection: 'right',
   },
   {
-    src: '/assets/projects/anthracite_bay_windows.jpg',
-    alt: 'Double-storey anthracite grey bay window installation',
-    caption: 'Anthracite bay windows',
+    src: heroCompositeDoor,
+    alt: 'London Victorian townhouse entrance with dark anthracite composite door and decorative glass sidelights',
+    shortLabel: 'Composite Doors',
+    caption: 'Secure composite front entrance doors with sidelights and transoms',
     panDirection: 'left',
   },
   {
-    src: '/assets/projects/pyramid_roof_lantern.jpg',
-    alt: 'Black aluminium pyramid roof lantern installed on flat roof',
-    caption: 'Pyramid roof lanterns',
+    src: heroRoofLantern,
+    alt: 'Contemporary London kitchen extension with slimline black aluminium pyramid glass roof lantern',
+    shortLabel: 'Roof Lanterns',
+    caption: 'Slimline architectural roof lanterns and overhead glazing',
     panDirection: 'right',
   },
 ];
