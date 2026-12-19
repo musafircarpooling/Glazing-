@@ -36,6 +36,7 @@ import { ResilientImage } from './components/ResilientImage';
 import { WhatsAppPopup } from './components/WhatsAppPopup';
 import { LgcAssistant } from './components/LgcAssistant';
 import { OfflineIndicator } from './components/OfflineIndicator';
+import { PWAInstallBanner } from './components/PWAInstallBanner';
 import {
   BifoldDoorSvg,
   BlueprintFloorplanBackdrop,
@@ -94,6 +95,7 @@ export default function App() {
     <MotionConfig reducedMotion="user">
       <div id="top" className="min-h-screen bg-white text-slate-900">
         <OfflineIndicator />
+        <PWAInstallBanner />
         <Navbar onRequestQuote={(svc) => scrollToQuote(svc)} />
 
         <main>

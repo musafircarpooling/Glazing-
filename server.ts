@@ -5,6 +5,9 @@ import fs from 'fs';
 import { fileURLToPath } from 'url';
 import { GoogleGenAI } from '@google/genai';
 
+// Disable Vite HMR WebSocket in Express middleware mode (avoids failing ws://...:24678 errors behind proxies)
+process.env.DISABLE_HMR = 'true';
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
@@ -182,6 +185,28 @@ async function startServer() {
       },
       appType: 'spa',
     });
+
+    // In Express middleware mode without a WS upgrade listener, Vite 8's /@vite/client
+    // still attempts ws://<host>:24678 which throws "WebSocket closed without opened".
+    // Preserve every client export while preventing the dead WebSocket attempt.
+    app.get('/@vite/client', async (_req: Request, res: Response, next) => {
+      try {
+        const result = await vite.transformRequest('/@vite/client');
+        if (!result) {
+          next();
+          return;
+        }
+        const patched = result.code.replace(
+          'await wsTransport.connect(handlers);',
+          'return; /* HMR WS disabled in middleware mode */'
+        );
+        res.setHeader('Content-Type', 'application/javascript');
+        res.send(patched);
+      } catch {
+        next();
+      }
+    });
+
     app.use(vite.middlewares);
   } else {
     const distDir = path.resolve(__dirname, '.');
