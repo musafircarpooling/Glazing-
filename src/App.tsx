@@ -35,6 +35,7 @@ import { QuoteSection } from './components/QuoteSection';
 import { ResilientImage } from './components/ResilientImage';
 import { WhatsAppPopup } from './components/WhatsAppPopup';
 import { LgcAssistant } from './components/LgcAssistant';
+import { OfflineIndicator } from './components/OfflineIndicator';
 import {
   BifoldDoorSvg,
   BlueprintFloorplanBackdrop,
@@ -92,6 +93,7 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <div id="top" className="min-h-screen bg-white text-slate-900">
+        <OfflineIndicator />
         <Navbar onRequestQuote={(svc) => scrollToQuote(svc)} />
 
         <main>

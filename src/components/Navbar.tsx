@@ -17,6 +17,7 @@ import {
   X,
 } from 'lucide-react';
 import { COMPANY, SERVICES } from '../data/company';
+import { PWAInstallButton } from './PWAInstallButton';
 
 interface NavbarProps {
   onRequestQuote: (service?: string) => void;
@@ -145,43 +146,6 @@ export function Navbar({ onRequestQuote }: NavbarProps) {
 
   return (
     <>
-      {/* Top deep midnight utility bar */}
-      <div
-        className="bg-[#041B33] text-white border-b border-white/10"
-        style={{ backgroundColor: '#041B33' }}
-      >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-9 flex items-center justify-between gap-4 text-xs sm:text-[13px]">
-          <div className="flex items-center gap-5 min-w-0">
-            <a
-              href={COMPANY.phonePrimaryHref}
-              className="inline-flex items-center gap-1.5 font-mono tabular-nums text-white hover:text-[#E0A938] transition-colors whitespace-nowrap"
-            >
-              <Phone className="w-3.5 h-3.5 text-[#E0A938] shrink-0" />
-              {COMPANY.phonePrimary}
-            </a>
-            <a
-              href={COMPANY.phoneSecondaryHref}
-              className="hidden sm:inline-flex items-center gap-1.5 font-mono tabular-nums text-slate-200 hover:text-[#E0A938] transition-colors whitespace-nowrap"
-            >
-              {COMPANY.phoneSecondary}
-            </a>
-          </div>
-
-          <div className="flex items-center gap-5 min-w-0">
-            <span className="hidden lg:inline text-slate-300 whitespace-nowrap">
-              {COMPANY.serviceArea} · Free quotations
-            </span>
-            <a
-              href={COMPANY.emailHref}
-              className="inline-flex items-center gap-1.5 text-slate-100 hover:text-[#E0A938] transition-colors truncate"
-            >
-              <Mail className="w-3.5 h-3.5 text-[#E0A938] shrink-0" />
-              <span className="truncate">{COMPANY.email}</span>
-            </a>
-          </div>
-        </div>
-      </div>
-
       {/* Sticky solid marine navy header (#063059) */}
       <header
         className="sticky top-0 z-40 bg-[#063059] border-b border-white/10 shadow-lg"
@@ -245,8 +209,11 @@ export function Navbar({ onRequestQuote }: NavbarProps) {
             })}
           </nav>
 
-          {/* Right actions: Quote CTA + Side Menu Tray Button */}
+          {/* Right actions: Install App + Quote CTA + Side Menu Tray Button */}
           <div className="flex items-center gap-2.5 shrink-0">
+            <div className="hidden sm:flex">
+              <PWAInstallButton variant="header" />
+            </div>
             <button
               type="button"
               onClick={() => handleQuoteClick()}
@@ -435,9 +402,10 @@ export function Navbar({ onRequestQuote }: NavbarProps) {
 
               {/* Drawer Footer CTA & Quick Contact */}
               <div
-                className="p-4 border-t border-white/10 space-y-3 shrink-0"
+                className="p-4 border-t border-white/10 space-y-2.5 shrink-0"
                 style={{ backgroundColor: '#041B33' }}
               >
+                <PWAInstallButton variant="drawer" />
                 <button
                   type="button"
                   onClick={() => handleQuoteClick()}
