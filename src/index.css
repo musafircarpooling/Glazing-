@@ -1,0 +1,104 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-navy-950: #03192e;
+  --color-navy-900: #052647;
+  --color-navy-800: #0a3864;
+  --color-brand-gold: #e0a938;
+  --color-brand-gold-hover: #c99226;
+  --color-brand-blue: #15499f;
+  --color-brand-blue-hover: #0f3a82;
+  --color-brand-red: #b91c1c;
+  --color-brand-red-hover: #991b1b;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: #0b172a;
+    background-color: #ffffff;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  button,
+  a {
+    cursor: pointer;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes hero-ken-burns {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.06) translate3d(-1%, -0.8%, 0);
+  }
+  100% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+.animate-hero-pan {
+  animation: hero-ken-burns 26s ease-in-out infinite;
+}
+
+@keyframes whatsapp-ring {
+  0% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  75% {
+    transform: scale(1.42);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.42);
+    opacity: 0;
+  }
+}
+
+.animate-whatsapp-ring {
+  animation: whatsapp-ring 2.6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+/* Subtle architectural blueprint grid background */
+.blueprint-grid-subtle {
+  background-image:
+    linear-gradient(to right, rgba(5, 38, 71, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(5, 38, 71, 0.045) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+.blueprint-grid-dark {
+  background-image:
+    linear-gradient(to right, rgba(224, 169, 56, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(224, 169, 56, 0.06) 1px, transparent 1px);
+  background-size: 52px 52px;
+}

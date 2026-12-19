@@ -1,0 +1,6 @@
+{
+  "name": "London Glazing & Construction Ltd",
+  "description": "Showcase of glazing, windows, doors, bi-folds, roof lanterns, porches, and building work across London, with online free quote enquiries.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
