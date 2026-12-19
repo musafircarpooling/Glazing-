@@ -10,9 +10,13 @@ import { AnimatePresence, motion } from 'framer-motion';
 import {
   ChevronLeft,
   ChevronRight,
+  Columns2,
+  Expand,
   LayoutGrid,
   LayoutPanelTop,
   Maximize2,
+  Pause,
+  Play,
   Plus,
   RotateCcw,
   Trash2,
@@ -30,6 +34,27 @@ import {
 import { ResilientImage } from './ResilientImage';
 
 const STORAGE_KEY = 'lgc_user_projects_v1';
+
+const SECTION_META: Record<
+  Exclude<ProjectCategory, 'All'>,
+  { number: string; subtitle: string }
+> = {
+  'uPVC Windows': {
+    number: '01',
+    subtitle:
+      'Bay, casement, sliding sash, and tilt-and-turn uPVC frames with high-security hardware and double glazing.',
+  },
+  'Aluminium Glazing': {
+    number: '02',
+    subtitle:
+      'Slimline architectural aluminium windows, mitred corner engineering, pyramid roof lanterns, and bi-fold systems.',
+  },
+  'uPVC & Entrance Doors': {
+    number: '03',
+    subtitle:
+      'Wide-opening French garden doors and grooved composite/uPVC entrance doors with frosted sidelights.',
+  },
+};
 
 interface ProjectGalleryProps {
   onAskSimilar: (project: ProjectItem) => void;
@@ -75,6 +100,216 @@ function getMosaicSpan(id: string): string {
   return '';
 }
 
+interface SectionShowcaseProps {
+  category: Exclude<ProjectCategory, 'All'>;
+  items: ProjectItem[];
+  onOpenViewer: (items: ProjectItem[], index: number, autoPlay?: boolean) => void;
+  onAskSimilar: (project: ProjectItem) => void;
+}
+
+/** Interactive inline section preview stage + clickable thumbnail selector */
+function SectionShowcase({
+  category,
+  items,
+  onOpenViewer,
+  onAskSimilar,
+}: SectionShowcaseProps) {
+  const [activeIdx, setActiveIdx] = useState(0);
+  const safeIdx = Math.min(activeIdx, Math.max(0, items.length - 1));
+  const activeItem = items[safeIdx];
+  const meta = SECTION_META[category];
+
+  if (!activeItem) return null;
+
+  const goPrev = () => setActiveIdx((prev) => (prev - 1 + items.length) % items.length);
+  const goNext = () => setActiveIdx((prev) => (prev + 1) % items.length);
+
+  return (
+    <motion.article
+      initial={{ opacity: 0, y: 18 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.12 }}
+      transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
+      className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden"
+    >
+      {/* Section Header */}
+      <div className="px-5 sm:px-7 py-5 border-b border-slate-200 bg-[#FAFBFD] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="min-w-0">
+          <div className="flex items-center gap-2.5">
+            <span className="text-xs font-mono font-semibold text-[#E0A938] bg-[#063059] px-2 py-0.5 rounded tabular-nums">
+              {meta.number}
+            </span>
+            <h3 className="text-xl sm:text-2xl font-medium text-[#063059] truncate">
+              {category}
+            </h3>
+            <span className="text-xs font-mono text-slate-500 tabular-nums shrink-0">
+              {items.length} {items.length === 1 ? 'photo' : 'photos'}
+            </span>
+          </div>
+          <p className="mt-1.5 text-sm text-slate-600 max-w-2xl">{meta.subtitle}</p>
+        </div>
+
+        <div className="flex items-center gap-2.5 shrink-0">
+          <button
+            type="button"
+            onClick={() => onOpenViewer(items, safeIdx, true)}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#063059] hover:bg-[#0A3864] rounded-md transition-colors whitespace-nowrap"
+          >
+            <Play className="w-3.5 h-3.5 text-[#E0A938]" />
+            Preview slideshow
+          </button>
+          <button
+            type="button"
+            onClick={() => onAskSimilar(activeItem)}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#063059] border border-slate-300 hover:border-[#063059] hover:bg-slate-50 rounded-md transition-colors whitespace-nowrap"
+          >
+            Quote section
+          </button>
+        </div>
+      </div>
+
+      {/* Interactive Split Stage */}
+      <div className="grid grid-cols-1 lg:grid-cols-12">
+        {/* Main Preview Stage */}
+        <div className="lg:col-span-8 relative bg-[#041B33] min-h-[300px] sm:min-h-[420px] flex items-center justify-center overflow-hidden group">
+          <AnimatePresence mode="wait">
+            <motion.img
+              key={activeItem.id}
+              src={activeItem.src}
+              alt={activeItem.title}
+              loading="lazy"
+              decoding="async"
+              initial={{ opacity: 0, scale: 1.02 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+              onClick={() => onOpenViewer(items, safeIdx, false)}
+              className="w-full h-[300px] sm:h-[420px] object-contain bg-[#041B33] cursor-zoom-in"
+            />
+          </AnimatePresence>
+
+          {/* Top badges */}
+          <div className="absolute top-3 left-3 right-3 flex items-center justify-between pointer-events-none">
+            <span
+              className="text-xs font-mono text-white px-2.5 py-1 rounded tabular-nums backdrop-blur-sm"
+              style={{ backgroundColor: 'rgba(4, 27, 51, 0.8)' }}
+            >
+              {safeIdx + 1} / {items.length}
+            </span>
+            <button
+              type="button"
+              onClick={() => onOpenViewer(items, safeIdx, false)}
+              aria-label={`Open ${activeItem.title} in full-screen viewer`}
+              className="pointer-events-auto inline-flex items-center gap-1.5 text-xs font-semibold text-[#041B33] bg-white/95 hover:bg-white px-3 py-1.5 rounded-md shadow-md transition-transform hover:scale-105"
+            >
+              <Expand className="w-3.5 h-3.5" />
+              Zoom
+            </button>
+          </div>
+
+          {/* Inline prev/next controls */}
+          {items.length > 1 && (
+            <>
+              <button
+                type="button"
+                onClick={goPrev}
+                aria-label={`Previous ${category} photo`}
+                className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 hover:bg-white text-[#063059] shadow-lg flex items-center justify-center transition-all opacity-90 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100"
+              >
+                <ChevronLeft className="w-5 h-5" />
+              </button>
+              <button
+                type="button"
+                onClick={goNext}
+                aria-label={`Next ${category} photo`}
+                className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 hover:bg-white text-[#063059] shadow-lg flex items-center justify-center transition-all opacity-90 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100"
+              >
+                <ChevronRight className="w-5 h-5" />
+              </button>
+            </>
+          )}
+
+          {/* Bottom caption */}
+          <div
+            className="pointer-events-none absolute inset-x-0 bottom-0 px-5 pt-10 pb-4 text-white"
+            style={{
+              background:
+                'linear-gradient(to top, rgba(4, 27, 51, 0.94) 0%, rgba(4, 27, 51, 0.55) 55%, rgba(4, 27, 51, 0) 100%)',
+            }}
+          >
+            <h4 className="font-sans text-base sm:text-lg font-semibold text-white">
+              {activeItem.title}
+            </h4>
+            <p className="mt-0.5 text-xs sm:text-sm text-slate-200 line-clamp-2 max-w-xl">
+              {activeItem.description}
+            </p>
+          </div>
+        </div>
+
+        {/* Section Thumbnail Selector Rail */}
+        <div className="lg:col-span-4 p-4 sm:p-5 bg-white border-t lg:border-t-0 lg:border-l border-slate-200 flex flex-col justify-between gap-4">
+          <div>
+            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-3">
+              Select photo to preview
+            </p>
+            <div className="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-2 gap-2.5">
+              {items.map((item, idx) => {
+                const isSelected = idx === safeIdx;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setActiveIdx(idx)}
+                    aria-pressed={isSelected}
+                    aria-label={`Preview ${item.title}`}
+                    className={`group relative aspect-[4/3] rounded-lg overflow-hidden border-2 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#063059] ${
+                      isSelected
+                        ? 'border-[#E0A938] shadow-md ring-2 ring-[#E0A938]/30'
+                        : 'border-slate-200 hover:border-[#063059]/60 opacity-80 hover:opacity-100'
+                    }`}
+                  >
+                    <ResilientImage
+                      src={item.src}
+                      alt={item.title}
+                      fallbackLabel={item.title}
+                      className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                    />
+                    <span
+                      className={`absolute bottom-1 left-1 text-[10px] font-mono px-1.5 py-0.5 rounded tabular-nums ${
+                        isSelected
+                          ? 'bg-[#E0A938] text-[#041B33] font-bold'
+                          : 'text-white'
+                      }`}
+                      style={
+                        isSelected ? undefined : { backgroundColor: 'rgba(4, 27, 51, 0.72)' }
+                      }
+                    >
+                      {idx + 1}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="pt-3 border-t border-slate-200 flex items-center justify-between gap-2 text-xs text-slate-600">
+            <span className="truncate font-medium text-[#063059]">
+              {activeItem.serviceRef}
+            </span>
+            <button
+              type="button"
+              onClick={() => onOpenViewer(items, safeIdx, false)}
+              className="text-[#15499F] hover:text-[#063059] font-semibold underline underline-offset-4 whitespace-nowrap shrink-0"
+            >
+              Full-screen view
+            </button>
+          </div>
+        </div>
+      </div>
+    </motion.article>
+  );
+}
+
 export function ProjectGallery({ onAskSimilar }: ProjectGalleryProps) {
   const [userProjects, setUserProjects] = useState<ProjectItem[]>(() => {
     try {
@@ -88,12 +323,16 @@ export function ProjectGallery({ onAskSimilar }: ProjectGalleryProps) {
   });
 
   const [activeCategory, setActiveCategory] = useState<ProjectCategory>('All');
-  const [viewMode, setViewMode] = useState<'category' | 'mosaic'>('category');
+  const [viewMode, setViewMode] = useState<'sections' | 'grid' | 'mosaic'>('sections');
+
+  // Lightbox state — scoped to whichever list opened it (section or filtered grid)
+  const [viewerItems, setViewerItems] = useState<ProjectItem[] | null>(null);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [zoom, setZoom] = useState(1);
-  const [uploadOpen, setUploadOpen] = useState(false);
+  const [isAutoPlaying, setIsAutoPlaying] = useState(false);
 
-  // Upload form state
+  // Upload modal state
+  const [uploadOpen, setUploadOpen] = useState(false);
   const [uploadTitle, setUploadTitle] = useState('');
   const [uploadCategory, setUploadCategory] =
     useState<Exclude<ProjectCategory, 'All'>>('uPVC Windows');
@@ -121,47 +360,76 @@ export function ProjectGallery({ onAskSimilar }: ProjectGalleryProps) {
     return allProjects.filter((p) => p.category === activeCategory);
   }, [allProjects, activeCategory]);
 
-  // Grouped view when browsing "All" in Category mode
   const groupedCategories = useMemo(() => {
     const order = PROJECT_CATEGORIES.filter(
       (c): c is Exclude<ProjectCategory, 'All'> => c !== 'All'
     );
     return order
+      .filter((cat) => activeCategory === 'All' || activeCategory === cat)
       .map((category) => ({
         category,
-        items: allProjects
-          .map((project, globalIdx) => ({ project, globalIdx }))
-          .filter(({ project }) => project.category === category),
+        items: allProjects.filter((project) => project.category === category),
       }))
       .filter((group) => group.items.length > 0);
-  }, [allProjects]);
+  }, [allProjects, activeCategory]);
+
+  const openViewer = (items: ProjectItem[], index: number, autoPlay = false) => {
+    setViewerItems(items);
+    setSelectedIndex(index);
+    setZoom(1);
+    setIsAutoPlaying(autoPlay);
+  };
+
+  const closeViewer = () => {
+    setSelectedIndex(null);
+    setViewerItems(null);
+    setIsAutoPlaying(false);
+    setZoom(1);
+  };
 
   const activeProject =
-    selectedIndex !== null ? filteredProjects[selectedIndex] ?? null : null;
+    viewerItems && selectedIndex !== null ? viewerItems[selectedIndex] ?? null : null;
 
-  // Reset zoom whenever switching slides or closing
+  // Reset zoom whenever switching slides
   useEffect(() => {
     setZoom(1);
   }, [selectedIndex]);
 
-  // Keyboard shortcuts for advanced viewer
+  // Autoplay slideshow inside lightbox
   useEffect(() => {
-    if (selectedIndex === null) return;
+    if (!isAutoPlaying || !viewerItems || viewerItems.length <= 1 || zoom > 1) return;
+    const timer = window.setInterval(() => {
+      setSelectedIndex((prev) =>
+        prev === null ? null : (prev + 1) % viewerItems.length
+      );
+    }, 4000);
+    return () => window.clearInterval(timer);
+  }, [isAutoPlaying, viewerItems, zoom]);
+
+  // Keyboard shortcuts for viewer
+  useEffect(() => {
+    if (!viewerItems || selectedIndex === null) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        setSelectedIndex(null);
+        closeViewer();
       } else if (e.key === 'ArrowRight') {
+        setIsAutoPlaying(false);
         setSelectedIndex((prev) =>
-          prev === null ? null : (prev + 1) % filteredProjects.length
+          prev === null ? null : (prev + 1) % viewerItems.length
         );
       } else if (e.key === 'ArrowLeft') {
+        setIsAutoPlaying(false);
         setSelectedIndex((prev) =>
           prev === null
             ? null
-            : (prev - 1 + filteredProjects.length) % filteredProjects.length
+            : (prev - 1 + viewerItems.length) % viewerItems.length
         );
+      } else if (e.key === ' ') {
+        e.preventDefault();
+        setIsAutoPlaying((playing) => !playing);
       } else if (e.key === '+' || e.key === '=') {
-        setZoom((z) => Math.min(2.5, Number((z + 0.5).toFixed(1))));
+        setIsAutoPlaying(false);
+        setZoom((z) => Math.min(3, Number((z + 0.5).toFixed(1))));
       } else if (e.key === '-') {
         setZoom((z) => Math.max(1, Number((z - 0.5).toFixed(1))));
       } else if (e.key === '0') {
@@ -170,7 +438,7 @@ export function ProjectGallery({ onAskSimilar }: ProjectGalleryProps) {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [selectedIndex, filteredProjects.length]);
+  }, [viewerItems, selectedIndex]);
 
   const handleFileChange = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -236,12 +504,15 @@ export function ProjectGallery({ onAskSimilar }: ProjectGalleryProps) {
 
   const handleDeleteUserProject = (id: string) => {
     setUserProjects((prev) => prev.filter((p) => p.id !== id));
-    setSelectedIndex(null);
+    closeViewer();
   };
 
-  const showGroupedByCategory = viewMode === 'category' && activeCategory === 'All';
-
-  const renderCard = (project: ProjectItem, indexToOpen: number, extraClass = '') => (
+  const renderCard = (
+    project: ProjectItem,
+    list: ProjectItem[],
+    indexToOpen: number,
+    extraClass = ''
+  ) => (
     <motion.button
       layout
       key={project.id}
@@ -250,7 +521,7 @@ export function ProjectGallery({ onAskSimilar }: ProjectGalleryProps) {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.1 }}
       transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-      onClick={() => setSelectedIndex(indexToOpen)}
+      onClick={() => openViewer(list, indexToOpen, false)}
       className={`group relative text-left overflow-hidden rounded-lg bg-[#063059] shadow-sm hover:shadow-xl transition-shadow duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#063059] ${
         extraClass || 'aspect-[4/3]'
       }`}
@@ -314,8 +585,8 @@ export function ProjectGallery({ onAskSimilar }: ProjectGalleryProps) {
               Our projects
             </h2>
             <p className="mt-3 text-base leading-relaxed text-slate-600">
-              Browse installations organized by service category. Tap any picture to open
-              our zoomable image viewer, or{' '}
+              Preview installations section by section with inline thumbnails, full-screen
+              slideshow playback, and 3× zoom inspection — or{' '}
               <a
                 href="#quote"
                 className="text-[#15499F] underline underline-offset-4 hover:text-[#B91C1C] font-medium transition-colors"
@@ -326,8 +597,8 @@ export function ProjectGallery({ onAskSimilar }: ProjectGalleryProps) {
             </p>
           </div>
 
-          <div className="flex items-center gap-3 self-start lg:self-auto shrink-0">
-            {/* View Mode Toggle */}
+          <div className="flex flex-wrap items-center gap-3 self-start lg:self-auto shrink-0">
+            {/* View Mode Toggle: Sections / Grid / Mosaic */}
             <div
               role="group"
               aria-label="Gallery layout"
@@ -335,16 +606,29 @@ export function ProjectGallery({ onAskSimilar }: ProjectGalleryProps) {
             >
               <button
                 type="button"
-                onClick={() => setViewMode('category')}
-                aria-pressed={viewMode === 'category'}
+                onClick={() => setViewMode('sections')}
+                aria-pressed={viewMode === 'sections'}
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded transition-colors ${
-                  viewMode === 'category'
+                  viewMode === 'sections'
+                    ? 'bg-[#063059] text-white'
+                    : 'text-slate-600 hover:text-[#063059]'
+                }`}
+              >
+                <Columns2 className="w-3.5 h-3.5" />
+                Sections
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode('grid')}
+                aria-pressed={viewMode === 'grid'}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded transition-colors ${
+                  viewMode === 'grid'
                     ? 'bg-[#063059] text-white'
                     : 'text-slate-600 hover:text-[#063059]'
                 }`}
               >
                 <LayoutGrid className="w-3.5 h-3.5" />
-                By Service
+                Grid
               </button>
               <button
                 type="button"
@@ -372,10 +656,10 @@ export function ProjectGallery({ onAskSimilar }: ProjectGalleryProps) {
           </div>
         </motion.div>
 
-        {/* Service Category Filter Tabs */}
+        {/* Section / Category Filter Tabs */}
         <div
           role="tablist"
-          aria-label="Filter projects by service category"
+          aria-label="Filter projects by service section"
           className="mt-8 flex items-center gap-2 overflow-x-auto pb-2"
         >
           {PROJECT_CATEGORIES.map((category) => {
@@ -390,10 +674,7 @@ export function ProjectGallery({ onAskSimilar }: ProjectGalleryProps) {
                 role="tab"
                 type="button"
                 aria-selected={isActive}
-                onClick={() => {
-                  setActiveCategory(category);
-                  setSelectedIndex(null);
-                }}
+                onClick={() => setActiveCategory(category)}
                 className={`relative px-4 py-2 text-sm font-medium rounded-md transition-colors whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#063059] ${
                   isActive
                     ? 'text-white'
@@ -420,39 +701,17 @@ export function ProjectGallery({ onAskSimilar }: ProjectGalleryProps) {
           })}
         </div>
 
-        {/* Category-Wise Grouped View OR Mosaic / Filtered Grid */}
-        {showGroupedByCategory ? (
-          <div className="mt-10 space-y-12">
+        {/* Section-Wise Preview Panels OR Grid OR Mosaic */}
+        {viewMode === 'sections' ? (
+          <div className="mt-8 space-y-10">
             {groupedCategories.map((group) => (
-              <div key={group.category} className="space-y-4">
-                <div className="flex items-end justify-between gap-4 border-b border-slate-300/80 pb-2.5">
-                  <div className="flex items-baseline gap-3">
-                    <h3 className="text-xl sm:text-2xl font-medium text-[#063059]">
-                      {group.category}
-                    </h3>
-                    <span className="text-xs font-mono text-slate-500 tabular-nums">
-                      {group.items.length} {group.items.length === 1 ? 'item' : 'items'}
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setActiveCategory(group.category)}
-                    className="text-xs font-semibold text-[#15499F] hover:text-[#063059] underline underline-offset-4 whitespace-nowrap"
-                  >
-                    View only
-                  </button>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-                  {group.items.map(({ project, globalIdx }) =>
-                    renderCard(
-                      project,
-                      globalIdx,
-                      project.orientation === 'portrait' ? 'aspect-[4/5]' : 'aspect-[4/3]'
-                    )
-                  )}
-                </div>
-              </div>
+              <SectionShowcase
+                key={group.category}
+                category={group.category}
+                items={group.items}
+                onOpenViewer={openViewer}
+                onAskSimilar={onAskSimilar}
+              />
             ))}
           </div>
         ) : (
@@ -467,6 +726,7 @@ export function ProjectGallery({ onAskSimilar }: ProjectGalleryProps) {
             {filteredProjects.map((project, index) =>
               renderCard(
                 project,
+                filteredProjects,
                 index,
                 viewMode === 'mosaic' && activeCategory === 'All'
                   ? getMosaicSpan(project.id) || 'aspect-[4/3]'
@@ -479,9 +739,9 @@ export function ProjectGallery({ onAskSimilar }: ProjectGalleryProps) {
         )}
       </div>
 
-      {/* Advanced Zoomable Full-Screen Image Viewer */}
+      {/* Advanced Zoomable Slideshow Image Viewer */}
       <AnimatePresence>
-        {activeProject && selectedIndex !== null && (
+        {activeProject && viewerItems && selectedIndex !== null && (
           <motion.div
             key="lightbox-backdrop"
             initial={{ opacity: 0 }}
@@ -493,23 +753,50 @@ export function ProjectGallery({ onAskSimilar }: ProjectGalleryProps) {
             aria-label={activeProject.title}
             className="fixed inset-0 z-50 flex flex-col justify-between backdrop-blur-sm p-3 sm:p-5"
             style={{ backgroundColor: 'rgba(3, 19, 37, 0.97)' }}
-            onClick={() => setSelectedIndex(null)}
+            onClick={closeViewer}
           >
             {/* Viewer Toolbar */}
             <div
               className="flex flex-wrap items-center justify-between gap-3 text-white px-1 pb-3"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="text-xs sm:text-sm text-slate-300 tabular-nums">
+              <div className="text-xs sm:text-sm text-slate-300 tabular-nums flex items-center gap-2">
                 <span className="text-[#E0A938] font-medium">{activeProject.category}</span>
-                <span className="mx-2 text-white/30">·</span>
+                <span className="text-white/30">·</span>
                 <span>
-                  {selectedIndex + 1} / {filteredProjects.length}
+                  {selectedIndex + 1} / {viewerItems.length}
                 </span>
               </div>
 
-              {/* Zoom controls */}
+              {/* Slideshow + Zoom Controls */}
               <div className="flex items-center gap-1.5">
+                {viewerItems.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setZoom(1);
+                      setIsAutoPlaying((p) => !p);
+                    }}
+                    aria-label={isAutoPlaying ? 'Pause slideshow' : 'Play slideshow'}
+                    className={`px-3 h-9 rounded-full text-xs font-medium inline-flex items-center gap-1.5 transition-colors mr-1 ${
+                      isAutoPlaying
+                        ? 'bg-[#E0A938] text-[#041B33]'
+                        : 'bg-white/10 hover:bg-white/20 text-white'
+                    }`}
+                  >
+                    {isAutoPlaying ? (
+                      <>
+                        <Pause className="w-3.5 h-3.5" />
+                        <span className="hidden sm:inline">Pause</span>
+                      </>
+                    ) : (
+                      <>
+                        <Play className="w-3.5 h-3.5" />
+                        <span className="hidden sm:inline">Play</span>
+                      </>
+                    )}
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => setZoom((z) => Math.max(1, Number((z - 0.5).toFixed(1))))}
@@ -524,8 +811,11 @@ export function ProjectGallery({ onAskSimilar }: ProjectGalleryProps) {
                 </span>
                 <button
                   type="button"
-                  onClick={() => setZoom((z) => Math.min(2.5, Number((z + 0.5).toFixed(1))))}
-                  disabled={zoom >= 2.5}
+                  onClick={() => {
+                    setIsAutoPlaying(false);
+                    setZoom((z) => Math.min(3, Number((z + 0.5).toFixed(1))));
+                  }}
+                  disabled={zoom >= 3}
                   aria-label="Zoom in"
                   className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 disabled:opacity-40 text-white inline-flex items-center justify-center transition-colors"
                 >
@@ -543,7 +833,7 @@ export function ProjectGallery({ onAskSimilar }: ProjectGalleryProps) {
                 )}
                 <button
                   type="button"
-                  onClick={() => setSelectedIndex(null)}
+                  onClick={closeViewer}
                   aria-label="Close image viewer"
                   className="ml-2 w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white inline-flex items-center justify-center transition-colors"
                 >
@@ -569,7 +859,10 @@ export function ProjectGallery({ onAskSimilar }: ProjectGalleryProps) {
                   <img
                     src={activeProject.src}
                     alt={activeProject.title}
-                    onClick={() => setZoom((z) => (z === 1 ? 2 : 1))}
+                    onClick={() => {
+                      setIsAutoPlaying(false);
+                      setZoom((z) => (z === 1 ? 2 : 1));
+                    }}
                     style={{
                       transform: `scale(${zoom})`,
                       transformOrigin: 'center center',
@@ -582,17 +875,17 @@ export function ProjectGallery({ onAskSimilar }: ProjectGalleryProps) {
                 </motion.div>
               </AnimatePresence>
 
-              {filteredProjects.length > 1 && zoom === 1 && (
+              {viewerItems.length > 1 && zoom === 1 && (
                 <>
                   <button
                     type="button"
                     aria-label="Previous photo"
-                    onClick={() =>
+                    onClick={() => {
+                      setIsAutoPlaying(false);
                       setSelectedIndex(
-                        (selectedIndex - 1 + filteredProjects.length) %
-                          filteredProjects.length
-                      )
-                    }
+                        (selectedIndex - 1 + viewerItems.length) % viewerItems.length
+                      );
+                    }}
                     className="fixed left-3 sm:left-5 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/95 hover:bg-white text-[#063059] flex items-center justify-center shadow-lg transition-transform hover:scale-105"
                   >
                     <ChevronLeft className="w-5 h-5" />
@@ -600,9 +893,10 @@ export function ProjectGallery({ onAskSimilar }: ProjectGalleryProps) {
                   <button
                     type="button"
                     aria-label="Next photo"
-                    onClick={() =>
-                      setSelectedIndex((selectedIndex + 1) % filteredProjects.length)
-                    }
+                    onClick={() => {
+                      setIsAutoPlaying(false);
+                      setSelectedIndex((selectedIndex + 1) % viewerItems.length);
+                    }}
                     className="fixed right-3 sm:right-5 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/95 hover:bg-white text-[#063059] flex items-center justify-center shadow-lg transition-transform hover:scale-105"
                   >
                     <ChevronRight className="w-5 h-5" />
@@ -643,7 +937,7 @@ export function ProjectGallery({ onAskSimilar }: ProjectGalleryProps) {
                     type="button"
                     onClick={() => {
                       const project = activeProject;
-                      setSelectedIndex(null);
+                      closeViewer();
                       onAskSimilar(project);
                     }}
                     className="px-5 py-2.5 text-sm font-semibold text-[#041B33] bg-[#E0A938] hover:bg-[#C99226] rounded-md transition-colors whitespace-nowrap"
@@ -653,15 +947,18 @@ export function ProjectGallery({ onAskSimilar }: ProjectGalleryProps) {
                 </div>
               </div>
 
-              {filteredProjects.length > 1 && (
+              {viewerItems.length > 1 && (
                 <div className="flex items-center gap-2 overflow-x-auto pb-1 justify-start sm:justify-center">
-                  {filteredProjects.map((item, idx) => {
+                  {viewerItems.map((item, idx) => {
                     const isCurrent = idx === selectedIndex;
                     return (
                       <button
                         key={item.id}
                         type="button"
-                        onClick={() => setSelectedIndex(idx)}
+                        onClick={() => {
+                          setIsAutoPlaying(false);
+                          setSelectedIndex(idx);
+                        }}
                         aria-label={`View ${item.title}`}
                         className={`relative w-14 h-11 rounded overflow-hidden shrink-0 transition-all border-2 ${
                           isCurrent
@@ -776,7 +1073,7 @@ export function ProjectGallery({ onAskSimilar }: ProjectGalleryProps) {
                     type="text"
                     value={uploadTitle}
                     onChange={(e) => setUploadTitle(e.target.value)}
-                    placeholder="e.g. Rear aluminium bi-fold doors, Ilford"
+                    placeholder="e.g. White uPVC bay window, Ilford"
                     className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-md focus:outline-none focus:border-[#063059] focus:ring-2 focus:ring-[#063059]/20"
                   />
                 </div>
@@ -786,7 +1083,7 @@ export function ProjectGallery({ onAskSimilar }: ProjectGalleryProps) {
                     htmlFor="upload-category"
                     className="block text-sm font-medium text-slate-800 mb-1.5"
                   >
-                    Service category
+                    Service section
                   </label>
                   <select
                     id="upload-category"

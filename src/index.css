@@ -21,6 +21,14 @@
     font-family: var(--font-sans);
     color: #0b172a;
     background-color: #ffffff;
+    scroll-behavior: smooth;
+    scroll-padding-top: 84px;
+  }
+
+  section[id],
+  article[id],
+  #reviews {
+    scroll-margin-top: 88px;
   }
 
   h1,

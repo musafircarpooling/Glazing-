@@ -26,27 +26,6 @@ export const COMPANY = {
   serviceArea: 'London and surrounding areas',
 } as const;
 
-export const SISTER_DIVISION = {
-  name: 'Adam Removal Logistics',
-  tagline: 'Clearance, corporate and trustworthy',
-  email: 'adamremovallogistics@gmail.com',
-  emailHref: 'mailto:adamremovallogistics@gmail.com',
-  phonePrimary: '+44 07448 168265',
-  phonePrimaryHref: 'tel:+447448168265',
-  phoneSecondary: '+44 07539 068397',
-  phoneSecondaryHref: 'tel:+447539068397',
-  services: [
-    'Home Removal Services',
-    'Office Moves',
-    'Man & Van',
-    'Cost Effective Packages, Moving & Packing',
-    'Furniture Assembly and Disassembly',
-    'Waste & Clearance',
-    'Rubbish Clearance',
-    'Flat Pack Furniture Assembly',
-  ],
-} as const;
-
 export interface HeroSlide {
   src: string;
   alt: string;
@@ -167,22 +146,6 @@ export const SERVICES: ServiceItem[] = [
     image: '/assets/aistudio/5a4a8d29-2c49-432a-8bac-eed3ae5d09be-aluminium-5_53350054.jpg',
     imageAlt: 'Black aluminium pyramid roof lantern and rear garden bi-fold doors',
     featured: true,
-  },
-  {
-    id: 'removals-and-clearance',
-    number: '05',
-    title: 'Removals, packing and clearance',
-    summary:
-      'Through our sister division, Adam Removal Logistics, we also provide trusted moving, furniture assembly, and site clearance services across London.',
-    items: [
-      'Home removal services',
-      'Office moves',
-      'Man & van',
-      'Moving & packing packages',
-      'Furniture assembly & disassembly',
-      'Flat pack furniture assembly',
-      'Waste & rubbish clearance',
-    ],
   },
 ];
 
@@ -382,11 +345,6 @@ export const FAQS: FaqItem[] = [
     question: 'Do you undertake building work?',
     answer:
       'Yes. Alongside glazing, windows, and doors, our management brings 12 years of experience across glazing and construction, covering porches, structural openings, roof lantern installations, and associated building work.',
-  },
-  {
-    question: 'Do you also offer removals, packing, and rubbish clearance?',
-    answer:
-      'Yes. Through our sister division, Adam Removal Logistics (adamremovallogistics@gmail.com), we handle home removals, office moves, man & van hire, moving & packing packages, furniture assembly/disassembly, and waste or rubbish clearance.',
   },
   {
     question: 'Do you cover areas outside London?',

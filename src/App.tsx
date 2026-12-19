@@ -18,7 +18,6 @@ import {
   Ruler,
   ShieldCheck,
   Sparkles,
-  Truck,
 } from 'lucide-react';
 import {
   COMPANY,
@@ -26,7 +25,6 @@ import {
   FAQS,
   PROCESS_STEPS,
   SERVICES,
-  SISTER_DIVISION,
   type ProjectItem,
 } from './data/company';
 import { Navbar } from './components/Navbar';
@@ -36,11 +34,11 @@ import { FaqAccordion } from './components/FaqAccordion';
 import { QuoteSection } from './components/QuoteSection';
 import { ResilientImage } from './components/ResilientImage';
 import { WhatsAppPopup } from './components/WhatsAppPopup';
+import { LgcAssistant } from './components/LgcAssistant';
 import {
   BifoldDoorSvg,
   BlueprintFloorplanBackdrop,
   GlazingRepairSvg,
-  RemovalTruckSvg,
   RoofLanternSvg,
   WindowElevationSvg,
 } from './components/ArchitecturalIllustrations';
@@ -66,8 +64,6 @@ function ServiceIllustration({ id }: { id: string }) {
       return <BifoldDoorSvg className={cls} />;
     case 'repairs-and-maintenance':
       return <GlazingRepairSvg className={cls} />;
-    case 'removals-and-clearance':
-      return <RemovalTruckSvg className={cls} />;
     default:
       return <RoofLanternSvg className={cls} />;
   }
@@ -257,15 +253,12 @@ export default function App() {
 
               <div className="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
                 {SERVICES.map((service, idx) => {
-                  const isSisterCard = service.id === 'removals-and-clearance';
-                  const colSpan = isSisterCard
-                    ? 'lg:col-span-12'
-                    : idx === 0 || idx === 3
-                    ? 'lg:col-span-7'
-                    : 'lg:col-span-5';
+                  const colSpan =
+                    idx === 0 || idx === 3 ? 'lg:col-span-7' : 'lg:col-span-5';
                   return (
                     <motion.article
                       key={service.id}
+                      id={service.id}
                       initial={{ opacity: 0, y: 20 }}
                       whileInView={{ opacity: 1, y: 0 }}
                       viewport={{ once: true, amount: 0.15 }}
@@ -275,11 +268,7 @@ export default function App() {
                         ease: [0.16, 1, 0.3, 1],
                       }}
                       whileHover={{ y: -3 }}
-                      className={`${colSpan} border ${
-                        isSisterCard
-                          ? 'border-[#063059]/25 bg-white shadow-sm'
-                          : 'border-slate-200 bg-[#F9FAFC]'
-                      } hover:border-[#063059]/45 rounded-lg overflow-hidden flex flex-col justify-between transition-shadow hover:shadow-lg`}
+                      className={`${colSpan} border border-slate-200 bg-[#F9FAFC] hover:border-[#063059]/45 rounded-lg overflow-hidden flex flex-col justify-between transition-shadow hover:shadow-lg`}
                     >
                       <div className="grid grid-cols-1 sm:grid-cols-12 flex-1">
                         <div
@@ -290,56 +279,21 @@ export default function App() {
                           <div>
                             <div className="flex items-start justify-between gap-4">
                               <div>
-                                <div className="flex flex-wrap items-center gap-2">
-                                  <span className="text-xs font-mono font-semibold text-[#E0A938] bg-[#063059] px-2 py-0.5 rounded tabular-nums">
-                                    {service.number}
-                                  </span>
-                                  {isSisterCard && (
-                                    <span className="text-xs font-medium text-[#15499F] inline-flex items-center gap-1">
-                                      <Truck className="w-3.5 h-3.5" />
-                                      Sister division · {SISTER_DIVISION.name}
-                                    </span>
-                                  )}
-                                </div>
+                                <span className="inline-block text-xs font-mono font-semibold text-[#E0A938] bg-[#063059] px-2 py-0.5 rounded tabular-nums">
+                                  {service.number}
+                                </span>
                                 <h3 className="mt-3 text-2xl font-medium text-[#063059]">
                                   {service.title}
                                 </h3>
                               </div>
                               <ServiceIllustration id={service.id} />
                             </div>
-                            <div
-                              className={
-                                isSisterCard
-                                  ? 'mt-3 grid grid-cols-1 md:grid-cols-12 gap-6 items-start'
-                                  : ''
-                              }
-                            >
-                              <div className={isSisterCard ? 'md:col-span-6' : ''}>
-                                <p className={`${isSisterCard ? '' : 'mt-3 '}text-sm leading-relaxed text-slate-600`}>
-                                  {service.summary}
-                                </p>
-                                {isSisterCard && (
-                                  <div className="mt-4 pt-3 border-t border-slate-200 text-xs text-slate-600 flex flex-wrap items-center gap-x-4 gap-y-1">
-                                    <span className="italic text-[#063059] font-medium">
-                                      &ldquo;{SISTER_DIVISION.tagline}&rdquo;
-                                    </span>
-                                    <a
-                                      href={SISTER_DIVISION.emailHref}
-                                      className="text-[#15499F] hover:underline font-medium"
-                                    >
-                                      {SISTER_DIVISION.email}
-                                    </a>
-                                  </div>
-                                )}
-                              </div>
-                              <p
-                                className={`${
-                                  isSisterCard ? 'md:col-span-6 md:pt-0.5' : 'mt-5'
-                                } text-sm leading-relaxed text-slate-800`}
-                              >
-                                {service.items.join(' · ')}
-                              </p>
-                            </div>
+                            <p className="mt-3 text-sm leading-relaxed text-slate-600">
+                              {service.summary}
+                            </p>
+                            <p className="mt-5 text-sm leading-relaxed text-slate-800">
+                              {service.items.join(' · ')}
+                            </p>
                           </div>
 
                           <div className="mt-7 pt-4 border-t border-slate-200">
@@ -540,8 +494,7 @@ export default function App() {
                     </h2>
                     <p className="mt-3 text-sm leading-relaxed text-slate-300 max-w-md">
                       Speak directly with our team about replacement windows, doors,
-                      glazing repairs, porches, roof lanterns, building work, or removals
-                      and clearance.
+                      glazing repairs, porches, roof lanterns, or associated building work.
                     </p>
                   </div>
 
@@ -571,15 +524,6 @@ export default function App() {
                         className="underline underline-offset-4 decoration-white/30 hover:decoration-[#E0A938] hover:text-[#E0A938] transition-colors break-all"
                       >
                         {COMPANY.email}
-                      </a>
-                    </div>
-                    <div className="flex items-center gap-3 text-sm text-slate-300">
-                      <Truck className="w-4 h-4 text-[#E0A938] shrink-0" />
-                      <a
-                        href={SISTER_DIVISION.emailHref}
-                        className="hover:text-[#E0A938] transition-colors break-all"
-                      >
-                        Removals: {SISTER_DIVISION.email}
                       </a>
                     </div>
                   </div>
@@ -734,6 +678,9 @@ export default function App() {
 
         {/* Bottom-Left Floating WhatsApp Pop-Up Button (no bottom navigation menu) */}
         <WhatsAppPopup />
+
+        {/* Bottom-Right Floating "Ask LGC" AI Assistant */}
+        <LgcAssistant onOpenQuote={() => scrollToQuote()} />
       </div>
     </MotionConfig>
   );
