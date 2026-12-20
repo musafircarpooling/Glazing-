@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowRight, ChevronLeft, ChevronRight, HardHat, Phone } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, Phone } from 'lucide-react';
 import { COMPANY, HERO_SLIDES } from '../data/company';
 import { ResilientImage } from './ResilientImage';
 
@@ -104,10 +104,10 @@ export function HeroSlideshow({ onRequestQuote }: HeroSlideshowProps) {
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-              className="inline-flex items-center gap-2 text-sm font-semibold text-[#E0A938] tracking-wide mb-5"
+              className="text-[clamp(0.65rem,2.6vw,0.95rem)] font-bold text-[#E0A938] tracking-normal sm:tracking-wide whitespace-nowrap mb-5"
+              style={{ textShadow: '0 1px 10px rgba(3, 18, 36, 0.5)' }}
             >
-              <HardHat className="w-4 h-4 shrink-0" />
-              London &amp; surrounding areas · Free quotations
+              Quality work <span className="text-white/70 font-normal px-1">|</span> Reliable Service <span className="text-white/70 font-normal px-1">|</span> Customer Satisfaction
             </motion.p>
 
             <motion.h1
