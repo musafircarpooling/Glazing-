@@ -589,7 +589,7 @@ export default function App() {
                     img.src = COMPANY.logoWhiteFallback;
                   }
                 }}
-                className="h-9 w-auto object-contain"
+                className="h-12 sm:h-14 w-auto object-contain"
               />
               <p className="text-xs text-slate-400">
                 &copy; {new Date().getFullYear()} {COMPANY.name}. All rights reserved.

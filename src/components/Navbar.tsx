@@ -171,7 +171,7 @@ export function Navbar({ onRequestQuote }: NavbarProps) {
                   img.src = COMPANY.logoWhiteFallback;
                 }
               }}
-              className="h-10 sm:h-11 md:h-[50px] w-auto object-contain block transition-opacity hover:opacity-90"
+              className="h-12 sm:h-[54px] md:h-[60px] w-auto object-contain block transition-opacity hover:opacity-90"
             />
           </button>
 
