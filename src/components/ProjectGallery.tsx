@@ -5,16 +5,14 @@ import {
   useState,
   type ChangeEvent,
   type FormEvent,
+  type PointerEvent,
 } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
+  ArrowLeft,
+  ArrowRight,
   ChevronLeft,
   ChevronRight,
-  Columns2,
-  Expand,
-  LayoutGrid,
-  LayoutPanelTop,
-  Maximize2,
   Pause,
   Play,
   Plus,
@@ -35,26 +33,35 @@ import { ResilientImage } from './ResilientImage';
 
 const STORAGE_KEY = 'lgc_user_projects_v1';
 
+type SectionKey = Exclude<ProjectCategory, 'All'>;
+
 const SECTION_META: Record<
-  Exclude<ProjectCategory, 'All'>,
-  { number: string; subtitle: string }
+  SectionKey,
+  { subtitle: string; description: string; coverId: string }
 > = {
   'uPVC Windows': {
-    number: '01',
-    subtitle:
+    subtitle: 'uPVC Windows',
+    description:
       'Bay, casement, sliding sash, and tilt-and-turn uPVC frames with high-security hardware and double glazing.',
+    coverId: 'upvc-windows-1',
   },
   'Aluminium Glazing': {
-    number: '02',
-    subtitle:
+    subtitle: 'Aluminium Glazing',
+    description:
       'Slimline architectural aluminium windows, mitred corner engineering, pyramid roof lanterns, and bi-fold systems.',
+    coverId: 'aluminium-5',
   },
   'uPVC & Entrance Doors': {
-    number: '03',
-    subtitle:
+    subtitle: 'Doors & Entrances',
+    description:
       'Wide-opening French garden doors and grooved composite/uPVC entrance doors with frosted sidelights.',
+    coverId: 'upvc-doors-1',
   },
 };
+
+const SECTION_ORDER = PROJECT_CATEGORIES.filter(
+  (c): c is SectionKey => c !== 'All'
+);
 
 interface ProjectGalleryProps {
   onAskSimilar: (project: ProjectItem) => void;
@@ -88,228 +95,6 @@ function compressImageToDataUrl(file: File, maxDimension = 1200): Promise<string
   });
 }
 
-function getMosaicSpan(id: string): string {
-  if (id === 'upvc-windows-4') return 'sm:col-span-2 lg:col-span-2';
-  if (id === 'upvc-doors-1') return 'sm:col-span-2 lg:col-span-2';
-  if (id === 'aluminium-5' || id === 'upvc-doors-2' || id === 'aluminium-2') {
-    return 'sm:row-span-2 min-h-[280px] sm:min-h-full';
-  }
-  if (id === 'upvc-windows-2' || id === 'upvc-windows-5') {
-    return 'sm:row-span-2 min-h-[280px] sm:min-h-full';
-  }
-  return '';
-}
-
-interface SectionShowcaseProps {
-  category: Exclude<ProjectCategory, 'All'>;
-  items: ProjectItem[];
-  onOpenViewer: (items: ProjectItem[], index: number, autoPlay?: boolean) => void;
-  onAskSimilar: (project: ProjectItem) => void;
-}
-
-/** Interactive inline section preview stage + clickable thumbnail selector */
-function SectionShowcase({
-  category,
-  items,
-  onOpenViewer,
-  onAskSimilar,
-}: SectionShowcaseProps) {
-  const [activeIdx, setActiveIdx] = useState(0);
-  const safeIdx = Math.min(activeIdx, Math.max(0, items.length - 1));
-  const activeItem = items[safeIdx];
-  const meta = SECTION_META[category];
-
-  if (!activeItem) return null;
-
-  const goPrev = () => setActiveIdx((prev) => (prev - 1 + items.length) % items.length);
-  const goNext = () => setActiveIdx((prev) => (prev + 1) % items.length);
-
-  return (
-    <motion.article
-      initial={{ opacity: 0, y: 18 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.12 }}
-      transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
-      className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden"
-    >
-      {/* Section Header */}
-      <div className="px-5 sm:px-7 py-5 border-b border-slate-200 bg-[#FAFBFD] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="min-w-0">
-          <div className="flex items-center gap-2.5">
-            <span className="text-xs font-mono font-semibold text-[#E0A938] bg-[#063059] px-2 py-0.5 rounded tabular-nums">
-              {meta.number}
-            </span>
-            <h3 className="text-xl sm:text-2xl font-medium text-[#063059] truncate">
-              {category}
-            </h3>
-            <span className="text-xs font-mono text-slate-500 tabular-nums shrink-0">
-              {items.length} {items.length === 1 ? 'photo' : 'photos'}
-            </span>
-          </div>
-          <p className="mt-1.5 text-sm text-slate-600 max-w-2xl">{meta.subtitle}</p>
-        </div>
-
-        <div className="flex items-center gap-2.5 shrink-0">
-          <button
-            type="button"
-            onClick={() => onOpenViewer(items, safeIdx, true)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#063059] hover:bg-[#0A3864] rounded-md transition-colors whitespace-nowrap"
-          >
-            <Play className="w-3.5 h-3.5 text-[#E0A938]" />
-            Preview slideshow
-          </button>
-          <button
-            type="button"
-            onClick={() => onAskSimilar(activeItem)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#063059] border border-slate-300 hover:border-[#063059] hover:bg-slate-50 rounded-md transition-colors whitespace-nowrap"
-          >
-            Quote section
-          </button>
-        </div>
-      </div>
-
-      {/* Interactive Split Stage */}
-      <div className="grid grid-cols-1 lg:grid-cols-12">
-        {/* Main Preview Stage */}
-        <div className="lg:col-span-8 relative bg-[#041B33] min-h-[300px] sm:min-h-[420px] flex items-center justify-center overflow-hidden group">
-          <AnimatePresence mode="wait">
-            <motion.img
-              key={activeItem.id}
-              src={activeItem.src}
-              alt={activeItem.title}
-              loading="lazy"
-              decoding="async"
-              initial={{ opacity: 0, scale: 1.02 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-              onClick={() => onOpenViewer(items, safeIdx, false)}
-              className="w-full h-[300px] sm:h-[420px] object-contain bg-[#041B33] cursor-zoom-in"
-            />
-          </AnimatePresence>
-
-          {/* Top badges */}
-          <div className="absolute top-3 left-3 right-3 flex items-center justify-between pointer-events-none">
-            <span
-              className="text-xs font-mono text-white px-2.5 py-1 rounded tabular-nums backdrop-blur-sm"
-              style={{ backgroundColor: 'rgba(4, 27, 51, 0.8)' }}
-            >
-              {safeIdx + 1} / {items.length}
-            </span>
-            <button
-              type="button"
-              onClick={() => onOpenViewer(items, safeIdx, false)}
-              aria-label={`Open ${activeItem.title} in full-screen viewer`}
-              className="pointer-events-auto inline-flex items-center gap-1.5 text-xs font-semibold text-[#041B33] bg-white/95 hover:bg-white px-3 py-1.5 rounded-md shadow-md transition-transform hover:scale-105"
-            >
-              <Expand className="w-3.5 h-3.5" />
-              Zoom
-            </button>
-          </div>
-
-          {/* Inline prev/next controls */}
-          {items.length > 1 && (
-            <>
-              <button
-                type="button"
-                onClick={goPrev}
-                aria-label={`Previous ${category} photo`}
-                className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 hover:bg-white text-[#063059] shadow-lg flex items-center justify-center transition-all opacity-90 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100"
-              >
-                <ChevronLeft className="w-5 h-5" />
-              </button>
-              <button
-                type="button"
-                onClick={goNext}
-                aria-label={`Next ${category} photo`}
-                className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 hover:bg-white text-[#063059] shadow-lg flex items-center justify-center transition-all opacity-90 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100"
-              >
-                <ChevronRight className="w-5 h-5" />
-              </button>
-            </>
-          )}
-
-          {/* Bottom caption */}
-          <div
-            className="pointer-events-none absolute inset-x-0 bottom-0 px-5 pt-10 pb-4 text-white"
-            style={{
-              background:
-                'linear-gradient(to top, rgba(4, 27, 51, 0.94) 0%, rgba(4, 27, 51, 0.55) 55%, rgba(4, 27, 51, 0) 100%)',
-            }}
-          >
-            <h4 className="font-sans text-base sm:text-lg font-semibold text-white">
-              {activeItem.title}
-            </h4>
-            <p className="mt-0.5 text-xs sm:text-sm text-slate-200 line-clamp-2 max-w-xl">
-              {activeItem.description}
-            </p>
-          </div>
-        </div>
-
-        {/* Section Thumbnail Selector Rail */}
-        <div className="lg:col-span-4 p-4 sm:p-5 bg-white border-t lg:border-t-0 lg:border-l border-slate-200 flex flex-col justify-between gap-4">
-          <div>
-            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-3">
-              Select photo to preview
-            </p>
-            <div className="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-2 gap-2.5">
-              {items.map((item, idx) => {
-                const isSelected = idx === safeIdx;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => setActiveIdx(idx)}
-                    aria-pressed={isSelected}
-                    aria-label={`Preview ${item.title}`}
-                    className={`group relative aspect-[4/3] rounded-lg overflow-hidden border-2 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#063059] ${
-                      isSelected
-                        ? 'border-[#E0A938] shadow-md ring-2 ring-[#E0A938]/30'
-                        : 'border-slate-200 hover:border-[#063059]/60 opacity-80 hover:opacity-100'
-                    }`}
-                  >
-                    <ResilientImage
-                      src={item.src}
-                      alt={item.title}
-                      fallbackLabel={item.title}
-                      className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                    />
-                    <span
-                      className={`absolute bottom-1 left-1 text-[10px] font-mono px-1.5 py-0.5 rounded tabular-nums ${
-                        isSelected
-                          ? 'bg-[#E0A938] text-[#041B33] font-bold'
-                          : 'text-white'
-                      }`}
-                      style={
-                        isSelected ? undefined : { backgroundColor: 'rgba(4, 27, 51, 0.72)' }
-                      }
-                    >
-                      {idx + 1}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="pt-3 border-t border-slate-200 flex items-center justify-between gap-2 text-xs text-slate-600">
-            <span className="truncate font-medium text-[#063059]">
-              {activeItem.serviceRef}
-            </span>
-            <button
-              type="button"
-              onClick={() => onOpenViewer(items, safeIdx, false)}
-              className="text-[#15499F] hover:text-[#063059] font-semibold underline underline-offset-4 whitespace-nowrap shrink-0"
-            >
-              Full-screen view
-            </button>
-          </div>
-        </div>
-      </div>
-    </motion.article>
-  );
-}
-
 export function ProjectGallery({ onAskSimilar }: ProjectGalleryProps) {
   const [userProjects, setUserProjects] = useState<ProjectItem[]>(() => {
     try {
@@ -322,20 +107,22 @@ export function ProjectGallery({ onAskSimilar }: ProjectGalleryProps) {
     }
   });
 
-  const [activeCategory, setActiveCategory] = useState<ProjectCategory>('All');
-  const [viewMode, setViewMode] = useState<'sections' | 'grid' | 'mosaic'>('sections');
+  // null = "Our Projects" category cover overview; SectionKey = opened section grid
+  const [selectedSection, setSelectedSection] = useState<SectionKey | null>(null);
 
-  // Lightbox state — scoped to whichever list opened it (section or filtered grid)
-  const [viewerItems, setViewerItems] = useState<ProjectItem[] | null>(null);
-  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+  // Lightbox viewer state
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [zoom, setZoom] = useState(1);
   const [isAutoPlaying, setIsAutoPlaying] = useState(false);
+
+  // Touch / pointer swipe tracking
+  const swipeStartXRef = useRef<number | null>(null);
+  const sectionTopRef = useRef<HTMLElement>(null);
 
   // Upload modal state
   const [uploadOpen, setUploadOpen] = useState(false);
   const [uploadTitle, setUploadTitle] = useState('');
-  const [uploadCategory, setUploadCategory] =
-    useState<Exclude<ProjectCategory, 'All'>>('uPVC Windows');
+  const [uploadCategory, setUploadCategory] = useState<SectionKey>('uPVC Windows');
   const [uploadDesc, setUploadDesc] = useState('');
   const [uploadPreview, setUploadPreview] = useState<string | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
@@ -346,7 +133,7 @@ export function ProjectGallery({ onAskSimilar }: ProjectGalleryProps) {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(userProjects));
     } catch {
-      // Storage quota full — silently keep in memory
+      // Ignore storage quota errors
     }
   }, [userProjects]);
 
@@ -355,75 +142,110 @@ export function ProjectGallery({ onAskSimilar }: ProjectGalleryProps) {
     [userProjects]
   );
 
-  const filteredProjects = useMemo(() => {
-    if (activeCategory === 'All') return allProjects;
-    return allProjects.filter((p) => p.category === activeCategory);
-  }, [allProjects, activeCategory]);
+  const sectionGroups = useMemo(
+    () =>
+      SECTION_ORDER.map((category) => {
+        const items = allProjects.filter((p) => p.category === category);
+        const meta = SECTION_META[category];
+        const cover =
+          items.find((item) => item.id === meta.coverId) ?? items[0] ?? null;
+        return { category, items, meta, cover };
+      }),
+    [allProjects]
+  );
 
-  const groupedCategories = useMemo(() => {
-    const order = PROJECT_CATEGORIES.filter(
-      (c): c is Exclude<ProjectCategory, 'All'> => c !== 'All'
-    );
-    return order
-      .filter((cat) => activeCategory === 'All' || activeCategory === cat)
-      .map((category) => ({
-        category,
-        items: allProjects.filter((project) => project.category === category),
-      }))
-      .filter((group) => group.items.length > 0);
-  }, [allProjects, activeCategory]);
+  const activeItems = useMemo(() => {
+    if (!selectedSection) return [];
+    return allProjects.filter((p) => p.category === selectedSection);
+  }, [allProjects, selectedSection]);
 
-  const openViewer = (items: ProjectItem[], index: number, autoPlay = false) => {
-    setViewerItems(items);
-    setSelectedIndex(index);
+  const activePhoto =
+    lightboxIndex !== null ? activeItems[lightboxIndex] ?? null : null;
+
+  const openSection = (section: SectionKey) => {
+    setSelectedSection(section);
+    setLightboxIndex(null);
     setZoom(1);
-    setIsAutoPlaying(autoPlay);
+    setIsAutoPlaying(false);
+    // Scroll the top of #projects neatly into view below the sticky header
+    window.requestAnimationFrame(() => {
+      sectionTopRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
   };
 
-  const closeViewer = () => {
-    setSelectedIndex(null);
-    setViewerItems(null);
+  const backToOverview = () => {
+    setSelectedSection(null);
+    setLightboxIndex(null);
+    setZoom(1);
+    setIsAutoPlaying(false);
+    window.requestAnimationFrame(() => {
+      sectionTopRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  };
+
+  const openLightbox = (index: number) => {
+    setLightboxIndex(index);
+    setZoom(1);
+    setIsAutoPlaying(false);
+  };
+
+  const closeLightbox = () => {
+    setLightboxIndex(null);
+    setZoom(1);
+    setIsAutoPlaying(false);
+  };
+
+  const goPrev = () => {
+    if (activeItems.length <= 1) return;
     setIsAutoPlaying(false);
     setZoom(1);
+    setLightboxIndex((prev) =>
+      prev === null ? null : (prev - 1 + activeItems.length) % activeItems.length
+    );
   };
 
-  const activeProject =
-    viewerItems && selectedIndex !== null ? viewerItems[selectedIndex] ?? null : null;
-
-  // Reset zoom whenever switching slides
-  useEffect(() => {
+  const goNext = () => {
+    if (activeItems.length <= 1) return;
+    setIsAutoPlaying(false);
     setZoom(1);
-  }, [selectedIndex]);
+    setLightboxIndex((prev) =>
+      prev === null ? null : (prev + 1) % activeItems.length
+    );
+  };
 
-  // Autoplay slideshow inside lightbox
+  // Prevent background scrolling while lightbox is open
   useEffect(() => {
-    if (!isAutoPlaying || !viewerItems || viewerItems.length <= 1 || zoom > 1) return;
+    if (lightboxIndex === null) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [lightboxIndex]);
+
+  // Autoplay slideshow when toggled on
+  useEffect(() => {
+    if (!isAutoPlaying || lightboxIndex === null || activeItems.length <= 1 || zoom > 1) {
+      return;
+    }
     const timer = window.setInterval(() => {
-      setSelectedIndex((prev) =>
-        prev === null ? null : (prev + 1) % viewerItems.length
+      setLightboxIndex((prev) =>
+        prev === null ? null : (prev + 1) % activeItems.length
       );
-    }, 4000);
+    }, 3500);
     return () => window.clearInterval(timer);
-  }, [isAutoPlaying, viewerItems, zoom]);
+  }, [isAutoPlaying, lightboxIndex, activeItems.length, zoom]);
 
-  // Keyboard shortcuts for viewer
+  // Keyboard shortcuts
   useEffect(() => {
-    if (!viewerItems || selectedIndex === null) return;
+    if (lightboxIndex === null) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        closeViewer();
+        closeLightbox();
       } else if (e.key === 'ArrowRight') {
-        setIsAutoPlaying(false);
-        setSelectedIndex((prev) =>
-          prev === null ? null : (prev + 1) % viewerItems.length
-        );
+        goNext();
       } else if (e.key === 'ArrowLeft') {
-        setIsAutoPlaying(false);
-        setSelectedIndex((prev) =>
-          prev === null
-            ? null
-            : (prev - 1 + viewerItems.length) % viewerItems.length
-        );
+        goPrev();
       } else if (e.key === ' ') {
         e.preventDefault();
         setIsAutoPlaying((playing) => !playing);
@@ -438,7 +260,22 @@ export function ProjectGallery({ onAskSimilar }: ProjectGalleryProps) {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [viewerItems, selectedIndex]);
+  });
+
+  const handleStagePointerDown = (e: PointerEvent<HTMLDivElement>) => {
+    if (zoom > 1) return;
+    swipeStartXRef.current = e.clientX;
+  };
+
+  const handleStagePointerUp = (e: PointerEvent<HTMLDivElement>) => {
+    if (zoom > 1 || swipeStartXRef.current === null) return;
+    const delta = e.clientX - swipeStartXRef.current;
+    swipeStartXRef.current = null;
+    if (Math.abs(delta) > 48) {
+      if (delta < 0) goNext();
+      else goPrev();
+    }
+  };
 
   const handleFileChange = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -465,7 +302,7 @@ export function ProjectGallery({ onAskSimilar }: ProjectGalleryProps) {
 
   const resetUploadModal = () => {
     setUploadTitle('');
-    setUploadCategory('uPVC Windows');
+    setUploadCategory(selectedSection ?? 'uPVC Windows');
     setUploadDesc('');
     setUploadPreview(null);
     setUploadError(null);
@@ -483,7 +320,7 @@ export function ProjectGallery({ onAskSimilar }: ProjectGalleryProps) {
       setUploadError('Please enter a short project title.');
       return;
     }
-    const serviceMap: Record<Exclude<ProjectCategory, 'All'>, string> = {
+    const serviceMap: Record<SectionKey, string> = {
       'uPVC Windows': 'Windows and glazing',
       'Aluminium Glazing': 'Windows and glazing',
       'uPVC & Entrance Doors': 'Doors',
@@ -498,279 +335,323 @@ export function ProjectGallery({ onAskSimilar }: ProjectGalleryProps) {
       isUserAdded: true,
     };
     setUserProjects((prev) => [newItem, ...prev]);
-    setActiveCategory('All');
+    setSelectedSection(uploadCategory);
     resetUploadModal();
   };
 
   const handleDeleteUserProject = (id: string) => {
     setUserProjects((prev) => prev.filter((p) => p.id !== id));
-    closeViewer();
+    closeLightbox();
   };
-
-  const renderCard = (
-    project: ProjectItem,
-    list: ProjectItem[],
-    indexToOpen: number,
-    extraClass = ''
-  ) => (
-    <motion.button
-      layout
-      key={project.id}
-      type="button"
-      initial={{ opacity: 0, y: 12 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.1 }}
-      transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-      onClick={() => openViewer(list, indexToOpen, false)}
-      className={`group relative text-left overflow-hidden rounded-lg bg-[#063059] shadow-sm hover:shadow-xl transition-shadow duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#063059] ${
-        extraClass || 'aspect-[4/3]'
-      }`}
-    >
-      <ResilientImage
-        src={project.src}
-        alt={project.title}
-        fallbackLabel={project.title}
-        className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-      />
-
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 opacity-90 group-hover:opacity-100 transition-opacity duration-300"
-        style={{
-          background:
-            'linear-gradient(to top, rgba(4, 27, 51, 0.90) 0%, rgba(4, 27, 51, 0.30) 45%, rgba(4, 27, 51, 0) 100%)',
-        }}
-      />
-
-      <span
-        aria-hidden="true"
-        className="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/90 text-[#063059] flex items-center justify-center opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200 shadow-md"
-      >
-        <Maximize2 className="w-4 h-4" />
-      </span>
-
-      <div className="absolute inset-x-0 bottom-0 p-4 flex flex-col gap-0.5">
-        <div className="text-[11px] font-medium text-[#E0A938] tracking-wide flex items-center gap-1.5">
-          <span>{project.category}</span>
-          {project.isUserAdded && (
-            <>
-              <span aria-hidden="true">·</span>
-              <span className="text-white">Added</span>
-            </>
-          )}
-        </div>
-        <h4 className="font-sans text-sm sm:text-[15px] font-semibold text-white leading-snug group-hover:text-[#E0A938] transition-colors">
-          {project.title}
-        </h4>
-      </div>
-    </motion.button>
-  );
 
   return (
     <section
       id="projects"
-      className="relative py-20 md:py-24 bg-[#F5F7FA] border-t border-slate-200 blueprint-grid-subtle"
+      ref={sectionTopRef}
+      className="relative bg-[#F5F7FA] border-t border-slate-200 scroll-mt-20"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <motion.div
-          initial={{ opacity: 0, y: 18 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.25 }}
-          transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-          className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-slate-200"
-        >
-          <div className="max-w-2xl">
-            <p className="text-sm font-semibold text-[#15499F] mb-2">Portfolio by Service</p>
-            <h2 className="text-3xl sm:text-4xl font-medium tracking-tight text-[#063059]">
-              Our projects
-            </h2>
-            <p className="mt-3 text-base leading-relaxed text-slate-600">
-              Preview installations section by section with inline thumbnails, full-screen
-              slideshow playback, and 3× zoom inspection — or{' '}
-              <a
-                href="#quote"
-                className="text-[#15499F] underline underline-offset-4 hover:text-[#B91C1C] font-medium transition-colors"
-              >
-                request a free quote
-              </a>
-              .
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3 self-start lg:self-auto shrink-0">
-            {/* View Mode Toggle: Sections / Grid / Mosaic */}
-            <div
-              role="group"
-              aria-label="Gallery layout"
-              className="inline-flex items-center p-1 bg-white border border-slate-200 rounded-md"
-            >
-              <button
-                type="button"
-                onClick={() => setViewMode('sections')}
-                aria-pressed={viewMode === 'sections'}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded transition-colors ${
-                  viewMode === 'sections'
-                    ? 'bg-[#063059] text-white'
-                    : 'text-slate-600 hover:text-[#063059]'
-                }`}
-              >
-                <Columns2 className="w-3.5 h-3.5" />
-                Sections
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewMode('grid')}
-                aria-pressed={viewMode === 'grid'}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded transition-colors ${
-                  viewMode === 'grid'
-                    ? 'bg-[#063059] text-white'
-                    : 'text-slate-600 hover:text-[#063059]'
-                }`}
-              >
-                <LayoutGrid className="w-3.5 h-3.5" />
-                Grid
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewMode('mosaic')}
-                aria-pressed={viewMode === 'mosaic'}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded transition-colors ${
-                  viewMode === 'mosaic'
-                    ? 'bg-[#063059] text-white'
-                    : 'text-slate-600 hover:text-[#063059]'
-                }`}
-              >
-                <LayoutPanelTop className="w-3.5 h-3.5" />
-                Mosaic
-              </button>
+      <AnimatePresence mode="wait">
+        {selectedSection === null ? (
+          /* VIEW 1: Clean Centered "Our Projects" Category Cover Cards */
+          <motion.div
+            key="projects-overview"
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -12 }}
+            transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+            className="py-16 sm:py-20 md:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
+          >
+            <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-12">
+              <p className="text-xs sm:text-sm font-semibold uppercase tracking-[0.16em] text-[#15499F] mb-2">
+                London Glazing &amp; Construction
+              </p>
+              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-[#063059]">
+                Our Projects
+              </h2>
+              <p className="mt-3 text-sm sm:text-base text-slate-600">
+                Select a section below to browse completed installations and view full-size photos.
+              </p>
             </div>
 
-            <button
-              type="button"
-              onClick={() => setUploadOpen(true)}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-[#063059] hover:bg-[#0A3864] rounded-md transition-colors whitespace-nowrap shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#063059]"
-            >
-              <Plus className="w-4 h-4 text-[#E0A938]" />
-              Add photos
-            </button>
-          </div>
-        </motion.div>
-
-        {/* Section / Category Filter Tabs */}
-        <div
-          role="tablist"
-          aria-label="Filter projects by service section"
-          className="mt-8 flex items-center gap-2 overflow-x-auto pb-2"
-        >
-          {PROJECT_CATEGORIES.map((category) => {
-            const isActive = activeCategory === category;
-            const count =
-              category === 'All'
-                ? allProjects.length
-                : allProjects.filter((p) => p.category === category).length;
-            return (
-              <button
-                key={category}
-                role="tab"
-                type="button"
-                aria-selected={isActive}
-                onClick={() => setActiveCategory(category)}
-                className={`relative px-4 py-2 text-sm font-medium rounded-md transition-colors whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#063059] ${
-                  isActive
-                    ? 'text-white'
-                    : 'bg-white text-slate-700 hover:text-[#063059] border border-slate-200 hover:border-slate-300'
-                }`}
-              >
-                {isActive && (
-                  <motion.span
-                    layoutId="project-active-tab"
-                    transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-                    className="absolute inset-0 bg-[#063059] rounded-md"
-                  />
-                )}
-                <span className="relative z-10">{category}</span>
-                <span
-                  className={`relative z-10 ml-2 text-xs tabular-nums ${
-                    isActive ? 'text-[#E0A938]' : 'text-slate-400'
-                  }`}
+            {/* Category Cover Cards — vertical stack on mobile, balanced 3-up on desktop */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-7">
+              {sectionGroups.map(({ category, items, meta, cover }, idx) => (
+                <motion.button
+                  key={category}
+                  type="button"
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.15 }}
+                  transition={{
+                    duration: 0.42,
+                    delay: idx * 0.06,
+                    ease: [0.16, 1, 0.3, 1],
+                  }}
+                  onClick={() => openSection(category)}
+                  className="group relative w-full aspect-[4/4.2] md:aspect-[4/4.5] overflow-hidden bg-slate-200 shadow-md hover:shadow-2xl transition-all duration-300 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#E0A938] text-center"
                 >
-                  {count}
-                </span>
-              </button>
-            );
-          })}
-        </div>
+                  {cover && (
+                    <ResilientImage
+                      src={cover.src}
+                      alt={category}
+                      fallbackLabel={category}
+                      className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                    />
+                  )}
 
-        {/* Section-Wise Preview Panels OR Grid OR Mosaic */}
-        {viewMode === 'sections' ? (
-          <div className="mt-8 space-y-10">
-            {groupedCategories.map((group) => (
-              <SectionShowcase
-                key={group.category}
-                category={group.category}
-                items={group.items}
-                onOpenViewer={openViewer}
-                onAskSimilar={onAskSimilar}
-              />
-            ))}
-          </div>
+                  {/* Signature frosted light wash overlay (deepens on hover to reveal the photo clearly) */}
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-0 bg-white/62 group-hover:bg-[#041B33]/48 transition-colors duration-300"
+                  />
+
+                  {/* Subtle architectural border frame */}
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-3 border border-[#063059]/20 group-hover:border-[#E0A938]/80 transition-colors duration-300 pointer-events-none"
+                  />
+
+                  {/* Centered Bold Category Title & Subtitle */}
+                  <div className="relative z-10 h-full w-full flex flex-col items-center justify-center px-6">
+                    <h3 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#041B33] group-hover:text-white transition-colors duration-300 drop-shadow-sm">
+                      {category}
+                    </h3>
+                    <p className="mt-2 text-sm sm:text-base font-medium text-[#063059]/90 group-hover:text-[#E0A938] transition-colors duration-300">
+                      {meta.subtitle} &middot; {items.length}{' '}
+                      {items.length === 1 ? 'photo' : 'photos'}
+                    </p>
+                    <span className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] px-4 py-2 bg-[#063059] text-white group-hover:bg-[#E0A938] group-hover:text-[#041B33] transition-colors duration-300 shadow-sm">
+                      View photos
+                      <ArrowRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-0.5" />
+                    </span>
+                  </div>
+                </motion.button>
+              ))}
+            </div>
+
+            <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
+              <button
+                type="button"
+                onClick={() => {
+                  setUploadCategory('uPVC Windows');
+                  setUploadOpen(true);
+                }}
+                className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#063059] hover:bg-[#0A3864] rounded-md transition-colors shadow-sm"
+              >
+                <Plus className="w-4 h-4 text-[#E0A938]" />
+                Add photos
+              </button>
+              <a
+                href="#quote"
+                className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-[#063059] bg-white hover:bg-slate-50 border border-slate-300 rounded-md transition-colors"
+              >
+                Request a free quote
+              </a>
+            </div>
+          </motion.div>
         ) : (
+          /* VIEW 2: Opened Category Banner + Breadcrumb + Tight Square Photo Grid */
           <motion.div
-            layout
-            className={`mt-7 grid gap-5 ${
-              viewMode === 'mosaic' && activeCategory === 'All'
-                ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 auto-rows-[230px] sm:auto-rows-[220px] grid-flow-dense'
-                : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
-            }`}
+            key={`section-${selectedSection}`}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -12 }}
+            transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+            className="pb-16 sm:pb-20"
           >
-            {filteredProjects.map((project, index) =>
-              renderCard(
-                project,
-                filteredProjects,
-                index,
-                viewMode === 'mosaic' && activeCategory === 'All'
-                  ? getMosaicSpan(project.id) || 'aspect-[4/3]'
-                  : project.orientation === 'portrait'
-                  ? 'aspect-[4/5]'
-                  : 'aspect-[4/3]'
-              )
-            )}
+            {/* Full-Width Gold Accent Banner matching the reference video */}
+            <div className="bg-[#E0A938] border-b border-[#C99226]/50">
+              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-[#041B33]">
+                    {selectedSection}
+                  </h2>
+                  <p className="mt-1.5 text-xs sm:text-sm text-[#041B33]/85 max-w-2xl">
+                    {SECTION_META[selectedSection].description}
+                  </p>
+                </div>
+
+                {/* Breadcrumb (Home / Our Projects / <Category>) */}
+                <nav
+                  aria-label="Project gallery breadcrumb"
+                  className="text-xs sm:text-sm font-medium text-[#041B33] flex flex-wrap items-center gap-1.5 shrink-0"
+                >
+                  <a
+                    href="#top"
+                    className="hover:underline underline-offset-4 opacity-80 hover:opacity-100"
+                  >
+                    Home
+                  </a>
+                  <span aria-hidden="true" className="opacity-60">
+                    /
+                  </span>
+                  <button
+                    type="button"
+                    onClick={backToOverview}
+                    className="hover:underline underline-offset-4 opacity-80 hover:opacity-100 font-medium"
+                  >
+                    Our Projects
+                  </button>
+                  <span aria-hidden="true" className="opacity-60">
+                    /
+                  </span>
+                  <span className="font-bold">{selectedSection}</span>
+                </nav>
+              </div>
+            </div>
+
+            {/* Utility Strip: Back Button, Section Switcher & Add Photos */}
+            <div className="bg-white border-b border-slate-200">
+              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-2 overflow-x-auto pb-0.5">
+                  <button
+                    type="button"
+                    onClick={backToOverview}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#063059] bg-slate-100 hover:bg-slate-200 rounded-md transition-colors whitespace-nowrap shrink-0"
+                  >
+                    <ArrowLeft className="w-3.5 h-3.5" />
+                    All sections
+                  </button>
+                  <span className="h-4 w-px bg-slate-200 shrink-0" aria-hidden="true" />
+                  {SECTION_ORDER.map((section) => {
+                    const isCurrent = section === selectedSection;
+                    const count = allProjects.filter((p) => p.category === section).length;
+                    return (
+                      <button
+                        key={section}
+                        type="button"
+                        onClick={() => openSection(section)}
+                        className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 ${
+                          isCurrent
+                            ? 'bg-[#063059] text-white'
+                            : 'text-slate-600 hover:text-[#063059] hover:bg-slate-100'
+                        }`}
+                      >
+                        {section}
+                        <span
+                          className={`ml-1.5 font-mono tabular-nums ${
+                            isCurrent ? 'text-[#E0A938]' : 'text-slate-400'
+                          }`}
+                        >
+                          {count}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setUploadCategory(selectedSection);
+                      setUploadOpen(true);
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-[#063059] hover:bg-[#0A3864] rounded-md transition-colors whitespace-nowrap"
+                  >
+                    <Plus className="w-3.5 h-3.5 text-[#E0A938]" />
+                    Add photo
+                  </button>
+                  {activeItems[0] && (
+                    <button
+                      type="button"
+                      onClick={() => onAskSimilar(activeItems[0])}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#063059] border border-slate-300 hover:border-[#063059] rounded-md transition-colors whitespace-nowrap"
+                    >
+                      Quote section
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* Tight Square Photo Grid (2 cols mobile, 3 tablet, 4 desktop) */}
+            <div className="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8 pt-4 sm:pt-6">
+              {activeItems.length === 0 ? (
+                <div className="py-16 text-center text-slate-500">
+                  No photos in this section yet. Click &ldquo;Add photo&rdquo; to upload one.
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-3">
+                  {activeItems.map((item, idx) => (
+                    <motion.button
+                      key={item.id}
+                      type="button"
+                      initial={{ opacity: 0, scale: 0.97 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      transition={{
+                        duration: 0.25,
+                        delay: Math.min(idx * 0.03, 0.25),
+                        ease: [0.16, 1, 0.3, 1],
+                      }}
+                      onClick={() => openLightbox(idx)}
+                      aria-label={`Open ${item.title} (${idx + 1} of ${activeItems.length})`}
+                      className="group relative aspect-square overflow-hidden bg-slate-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#063059]"
+                    >
+                      <ResilientImage
+                        src={item.src}
+                        alt={item.title}
+                        fallbackLabel={item.title}
+                        className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                      />
+                      <div
+                        aria-hidden="true"
+                        className="absolute inset-x-0 bottom-0 p-3 text-left opacity-0 group-hover:opacity-100 transition-opacity duration-200"
+                        style={{
+                          background:
+                            'linear-gradient(to top, rgba(4, 27, 51, 0.88) 0%, rgba(4, 27, 51, 0) 100%)',
+                        }}
+                      >
+                        <p className="text-xs font-medium text-white leading-snug line-clamp-2">
+                          {item.title}
+                        </p>
+                      </div>
+                    </motion.button>
+                  ))}
+                </div>
+              )}
+
+              <div className="mt-8 flex items-center justify-between text-xs sm:text-sm text-slate-600 px-2 sm:px-0">
+                <span className="tabular-nums">
+                  {activeItems.length} {activeItems.length === 1 ? 'photo' : 'photos'} in{' '}
+                  <strong className="text-[#063059]">{selectedSection}</strong>
+                </span>
+                <button
+                  type="button"
+                  onClick={backToOverview}
+                  className="font-semibold text-[#15499F] hover:text-[#063059] underline underline-offset-4"
+                >
+                  Back to all sections
+                </button>
+              </div>
+            </div>
           </motion.div>
         )}
-      </div>
+      </AnimatePresence>
 
-      {/* Advanced Zoomable Slideshow Image Viewer */}
+      {/* VIEW 3: Sleek Dark Full-Screen Lightbox Viewer with "<" / ">" & "X of Y" Counter */}
       <AnimatePresence>
-        {activeProject && viewerItems && selectedIndex !== null && (
+        {activePhoto && lightboxIndex !== null && (
           <motion.div
-            key="lightbox-backdrop"
+            key="lightbox-overlay"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
+            transition={{ duration: 0.18 }}
             role="dialog"
             aria-modal="true"
-            aria-label={activeProject.title}
-            className="fixed inset-0 z-50 flex flex-col justify-between backdrop-blur-sm p-3 sm:p-5"
-            style={{ backgroundColor: 'rgba(3, 19, 37, 0.97)' }}
-            onClick={closeViewer}
+            aria-label={activePhoto.title}
+            className="fixed inset-0 z-50 flex flex-col justify-between p-3 sm:p-5 select-none"
+            style={{ backgroundColor: 'rgba(2, 14, 28, 0.94)' }}
+            onClick={closeLightbox}
           >
-            {/* Viewer Toolbar */}
+            {/* Top Controls — minimal zoom/slideshow on left, bold X close on right */}
             <div
-              className="flex flex-wrap items-center justify-between gap-3 text-white px-1 pb-3"
+              className="flex items-center justify-between gap-3 z-20"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="text-xs sm:text-sm text-slate-300 tabular-nums flex items-center gap-2">
-                <span className="text-[#E0A938] font-medium">{activeProject.category}</span>
-                <span className="text-white/30">·</span>
-                <span>
-                  {selectedIndex + 1} / {viewerItems.length}
-                </span>
-              </div>
-
-              {/* Slideshow + Zoom Controls */}
               <div className="flex items-center gap-1.5">
-                {viewerItems.length > 1 && (
+                {activeItems.length > 1 && (
                   <button
                     type="button"
                     onClick={() => {
@@ -778,7 +659,7 @@ export function ProjectGallery({ onAskSimilar }: ProjectGalleryProps) {
                       setIsAutoPlaying((p) => !p);
                     }}
                     aria-label={isAutoPlaying ? 'Pause slideshow' : 'Play slideshow'}
-                    className={`px-3 h-9 rounded-full text-xs font-medium inline-flex items-center gap-1.5 transition-colors mr-1 ${
+                    className={`px-3 h-9 rounded-full text-xs font-medium inline-flex items-center gap-1.5 transition-colors ${
                       isAutoPlaying
                         ? 'bg-[#E0A938] text-[#041B33]'
                         : 'bg-white/10 hover:bg-white/20 text-white'
@@ -802,11 +683,11 @@ export function ProjectGallery({ onAskSimilar }: ProjectGalleryProps) {
                   onClick={() => setZoom((z) => Math.max(1, Number((z - 0.5).toFixed(1))))}
                   disabled={zoom <= 1}
                   aria-label="Zoom out"
-                  className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 disabled:opacity-40 text-white inline-flex items-center justify-center transition-colors"
+                  className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 disabled:opacity-35 text-white inline-flex items-center justify-center transition-colors"
                 >
                   <ZoomOut className="w-4 h-4" />
                 </button>
-                <span className="w-12 text-center text-xs font-mono tabular-nums text-slate-200">
+                <span className="hidden sm:inline-block w-11 text-center text-xs font-mono text-white/80 tabular-nums">
                   {Math.round(zoom * 100)}%
                 </span>
                 <button
@@ -817,7 +698,7 @@ export function ProjectGallery({ onAskSimilar }: ProjectGalleryProps) {
                   }}
                   disabled={zoom >= 3}
                   aria-label="Zoom in"
-                  className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 disabled:opacity-40 text-white inline-flex items-center justify-center transition-colors"
+                  className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 disabled:opacity-35 text-white inline-flex items-center justify-center transition-colors"
                 >
                   <ZoomIn className="w-4 h-4" />
                 </button>
@@ -831,152 +712,116 @@ export function ProjectGallery({ onAskSimilar }: ProjectGalleryProps) {
                     <RotateCcw className="w-4 h-4" />
                   </button>
                 )}
-                <button
-                  type="button"
-                  onClick={closeViewer}
-                  aria-label="Close image viewer"
-                  className="ml-2 w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white inline-flex items-center justify-center transition-colors"
-                >
-                  <X className="w-5 h-5" />
-                </button>
               </div>
+
+              <button
+                type="button"
+                onClick={closeLightbox}
+                aria-label="Close image viewer"
+                className="w-10 h-10 rounded-full text-white hover:bg-white/15 inline-flex items-center justify-center transition-colors"
+              >
+                <X className="w-6 h-6" />
+              </button>
             </div>
 
-            {/* Center Stage (scrollable when zoomed) */}
+            {/* Center Photo Stage with Swipe + Edge Arrows */}
             <div
-              className="relative flex-1 min-h-0 flex items-center justify-center overflow-auto rounded-lg"
+              className="relative flex-1 min-h-0 flex items-center justify-center overflow-auto my-2"
               onClick={(e) => e.stopPropagation()}
+              onPointerDown={handleStagePointerDown}
+              onPointerUp={handleStagePointerUp}
             >
               <AnimatePresence mode="wait">
-                <motion.div
-                  key={activeProject.id}
-                  initial={{ opacity: 0, scale: 0.97 }}
+                <motion.img
+                  key={activePhoto.id}
+                  src={activePhoto.src}
+                  alt={activePhoto.title}
+                  initial={{ opacity: 0, scale: 0.98 }}
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.98 }}
-                  transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-                  className="flex items-center justify-center p-2"
-                >
-                  <img
-                    src={activeProject.src}
-                    alt={activeProject.title}
-                    onClick={() => {
-                      setIsAutoPlaying(false);
-                      setZoom((z) => (z === 1 ? 2 : 1));
-                    }}
-                    style={{
-                      transform: `scale(${zoom})`,
-                      transformOrigin: 'center center',
-                      transition: 'transform 220ms cubic-bezier(0.16, 1, 0.3, 1)',
-                    }}
-                    className={`max-h-[56vh] sm:max-h-[60vh] w-auto max-w-full object-contain rounded-lg shadow-2xl ${
-                      zoom > 1 ? 'cursor-zoom-out' : 'cursor-zoom-in'
-                    }`}
-                  />
-                </motion.div>
+                  transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+                  onClick={() => {
+                    setIsAutoPlaying(false);
+                    setZoom((z) => (z === 1 ? 2 : 1));
+                  }}
+                  style={{
+                    transform: `scale(${zoom})`,
+                    transformOrigin: 'center center',
+                    transition: 'transform 220ms cubic-bezier(0.16, 1, 0.3, 1)',
+                  }}
+                  className={`max-h-[72vh] sm:max-h-[76vh] w-auto max-w-[92vw] object-contain shadow-2xl ${
+                    zoom > 1 ? 'cursor-zoom-out' : 'cursor-zoom-in'
+                  }`}
+                  draggable={false}
+                />
               </AnimatePresence>
 
-              {viewerItems.length > 1 && zoom === 1 && (
+              {activeItems.length > 1 && zoom === 1 && (
                 <>
                   <button
                     type="button"
                     aria-label="Previous photo"
-                    onClick={() => {
-                      setIsAutoPlaying(false);
-                      setSelectedIndex(
-                        (selectedIndex - 1 + viewerItems.length) % viewerItems.length
-                      );
-                    }}
-                    className="fixed left-3 sm:left-5 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/95 hover:bg-white text-[#063059] flex items-center justify-center shadow-lg transition-transform hover:scale-105"
+                    onClick={goPrev}
+                    className="fixed left-2 sm:left-5 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-black/35 hover:bg-black/60 text-white/90 hover:text-white flex items-center justify-center transition-colors z-20"
                   >
-                    <ChevronLeft className="w-5 h-5" />
+                    <ChevronLeft className="w-7 h-7" />
                   </button>
                   <button
                     type="button"
                     aria-label="Next photo"
-                    onClick={() => {
-                      setIsAutoPlaying(false);
-                      setSelectedIndex((selectedIndex + 1) % viewerItems.length);
-                    }}
-                    className="fixed right-3 sm:right-5 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/95 hover:bg-white text-[#063059] flex items-center justify-center shadow-lg transition-transform hover:scale-105"
+                    onClick={goNext}
+                    className="fixed right-2 sm:right-5 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-black/35 hover:bg-black/60 text-white/90 hover:text-white flex items-center justify-center transition-colors z-20"
                   >
-                    <ChevronRight className="w-5 h-5" />
+                    <ChevronRight className="w-7 h-7" />
                   </button>
                 </>
               )}
             </div>
 
-            {/* Bottom Info + Filmstrip */}
+            {/* Bottom Caption, Quote CTA & "X of Y" Counter */}
             <div
-              className="mt-4 max-w-5xl w-full mx-auto space-y-3"
+              className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 px-1 pt-2 text-white z-20"
               onClick={(e) => e.stopPropagation()}
             >
-              <div
-                className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border border-white/10 rounded-lg px-5 py-3.5"
-                style={{ backgroundColor: 'rgba(6, 48, 89, 0.92)' }}
-              >
-                <div>
-                  <h3 className="text-lg sm:text-xl font-medium text-white">
-                    {activeProject.title}
-                  </h3>
-                  <p className="mt-1 text-sm text-slate-200 max-w-xl">
-                    {activeProject.description}
-                  </p>
-                </div>
-                <div className="flex items-center gap-3 shrink-0">
-                  {activeProject.isUserAdded && (
+              <div className="min-w-0 max-w-2xl">
+                <p className="text-sm sm:text-base font-semibold text-white truncate">
+                  {activePhoto.title}
+                </p>
+                <p className="text-xs sm:text-sm text-slate-300 line-clamp-2 mt-0.5">
+                  {activePhoto.description}
+                </p>
+              </div>
+
+              <div className="flex items-center justify-between sm:justify-end gap-4 shrink-0">
+                <div className="flex items-center gap-2">
+                  {activePhoto.isUserAdded && (
                     <button
                       type="button"
-                      onClick={() => handleDeleteUserProject(activeProject.id)}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium text-red-200 border border-red-300/40 hover:bg-red-500/20 rounded-md transition-colors whitespace-nowrap"
+                      onClick={() => handleDeleteUserProject(activePhoto.id)}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-red-200 border border-red-300/40 hover:bg-red-500/20 rounded-md transition-colors whitespace-nowrap"
                     >
-                      <Trash2 className="w-4 h-4" />
+                      <Trash2 className="w-3.5 h-3.5" />
                       Remove
                     </button>
                   )}
                   <button
                     type="button"
                     onClick={() => {
-                      const project = activeProject;
-                      closeViewer();
-                      onAskSimilar(project);
+                      const proj = activePhoto;
+                      closeLightbox();
+                      onAskSimilar(proj);
                     }}
-                    className="px-5 py-2.5 text-sm font-semibold text-[#041B33] bg-[#E0A938] hover:bg-[#C99226] rounded-md transition-colors whitespace-nowrap"
+                    className="px-3.5 py-1.5 text-xs sm:text-sm font-semibold text-[#041B33] bg-[#E0A938] hover:bg-[#C99226] rounded-md transition-colors whitespace-nowrap"
                   >
                     Quote this service
                   </button>
                 </div>
-              </div>
 
-              {viewerItems.length > 1 && (
-                <div className="flex items-center gap-2 overflow-x-auto pb-1 justify-start sm:justify-center">
-                  {viewerItems.map((item, idx) => {
-                    const isCurrent = idx === selectedIndex;
-                    return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() => {
-                          setIsAutoPlaying(false);
-                          setSelectedIndex(idx);
-                        }}
-                        aria-label={`View ${item.title}`}
-                        className={`relative w-14 h-11 rounded overflow-hidden shrink-0 transition-all border-2 ${
-                          isCurrent
-                            ? 'border-[#E0A938] scale-105 opacity-100'
-                            : 'border-transparent opacity-55 hover:opacity-90'
-                        }`}
-                      >
-                        <img
-                          src={item.src}
-                          alt=""
-                          loading="lazy"
-                          className="w-full h-full object-cover"
-                        />
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
+                {/* Exact "1 of 5" counter position matching the reference video */}
+                <span className="text-xs sm:text-sm font-medium text-white/90 tabular-nums whitespace-nowrap">
+                  {lightboxIndex + 1} of {activeItems.length}
+                </span>
+              </div>
             </div>
           </motion.div>
         )}
@@ -1088,12 +933,10 @@ export function ProjectGallery({ onAskSimilar }: ProjectGalleryProps) {
                   <select
                     id="upload-category"
                     value={uploadCategory}
-                    onChange={(e) =>
-                      setUploadCategory(e.target.value as Exclude<ProjectCategory, 'All'>)
-                    }
+                    onChange={(e) => setUploadCategory(e.target.value as SectionKey)}
                     className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-md focus:outline-none focus:border-[#063059] focus:ring-2 focus:ring-[#063059]/20"
                   >
-                    {PROJECT_CATEGORIES.filter((c) => c !== 'All').map((cat) => (
+                    {SECTION_ORDER.map((cat) => (
                       <option key={cat} value={cat}>
                         {cat}
                       </option>

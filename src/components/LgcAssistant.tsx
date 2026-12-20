@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   FileText,
   MessageSquareText,
+  RefreshCw,
   RotateCcw,
   Send,
   Sparkles,
@@ -31,6 +32,61 @@ const QUICK_QUESTIONS = [
   'Which areas of London do you cover?',
 ];
 
+/** Safely renders **bold** segments without using raw HTML injection. */
+function renderInlineBold(text: string): ReactNode[] {
+  const parts = text.split(/(\*\*[^*]+\*\*)/g);
+  return parts.map((part, i) => {
+    if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+      return (
+        <strong key={i} className="font-semibold text-[#063059]">
+          {part.slice(2, -2)}
+        </strong>
+      );
+    }
+    return part;
+  });
+}
+
+/** Safely renders assistant markdown-lite lines (paragraphs + bullet points + bold). */
+function FormattedReply({ text }: { text: string }) {
+  const lines = text.split('\n');
+  const blocks: ReactNode[] = [];
+  let bullets: string[] = [];
+
+  const flushBullets = (keyPrefix: string) => {
+    if (bullets.length === 0) return;
+    blocks.push(
+      <ul key={`${keyPrefix}-ul`} className="list-disc pl-4 space-y-1 my-1.5">
+        {bullets.map((item, idx) => (
+          <li key={idx}>{renderInlineBold(item)}</li>
+        ))}
+      </ul>
+    );
+    bullets = [];
+  };
+
+  lines.forEach((rawLine, idx) => {
+    const trimmed = rawLine.trim();
+    if (!trimmed) {
+      flushBullets(`b-${idx}`);
+      return;
+    }
+    if (trimmed.startsWith('* ') || trimmed.startsWith('- ')) {
+      bullets.push(trimmed.slice(2));
+    } else {
+      flushBullets(`b-${idx}`);
+      blocks.push(
+        <p key={`p-${idx}`} className={blocks.length > 0 ? 'mt-2' : ''}>
+          {renderInlineBold(trimmed)}
+        </p>
+      );
+    }
+  });
+  flushBullets('end');
+
+  return <div className="space-y-0.5 leading-relaxed">{blocks}</div>;
+}
+
 interface LgcAssistantProps {
   onOpenQuote: () => void;
 }
@@ -50,6 +106,7 @@ export function LgcAssistant({ onOpenQuote }: LgcAssistantProps) {
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [failedText, setFailedText] = useState<string | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -67,44 +124,64 @@ export function LgcAssistant({ onOpenQuote }: LgcAssistantProps) {
       const timer = window.setTimeout(() => inputRef.current?.focus(), 180);
       return () => window.clearTimeout(timer);
     }
-  }, [open, messages, isLoading]);
+  }, [open, messages, isLoading, error]);
 
-  const sendMessage = async (textToSend: string) => {
+  const sendMessage = async (textToSend: string, isRetry = false) => {
     const trimmed = textToSend.trim();
     if (!trimmed || isLoading) return;
 
     setError(null);
-    const userMsg: ChatMessage = {
-      id: `u-${Date.now()}`,
-      role: 'user',
-      text: trimmed,
-    };
-    const nextMessages = [...messages, userMsg];
-    setMessages(nextMessages);
-    setInput('');
+    setFailedText(null);
+
+    const priorMessages = isRetry ? messages.slice(0, -1) : messages;
+    if (!isRetry) {
+      const userMsg: ChatMessage = {
+        id: `u-${Date.now()}`,
+        role: 'user',
+        text: trimmed,
+      };
+      setMessages((prev) => [...prev, userMsg]);
+      setInput('');
+    }
+
     setIsLoading(true);
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 30000);
 
     try {
-      const historyPayload = messages
+      const historyPayload = priorMessages
         .filter((m) => m.id !== 'welcome')
         .slice(-10)
         .map(({ role, text }) => ({ role, text }));
 
       const res = await fetch('/api/lgc-chat', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
         body: JSON.stringify({
           message: trimmed,
           history: historyPayload,
         }),
+        signal: controller.signal,
       });
 
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || typeof data.reply !== 'string') {
+      const contentType = res.headers.get('content-type') || '';
+      const isJson = contentType.includes('application/json');
+      const data = isJson ? await res.json().catch(() => null) : null;
+
+      if (!res.ok || !data || typeof data.reply !== 'string') {
+        if (data && typeof data.error === 'string') {
+          throw new Error(data.error);
+        }
+        if (res.status === 404 || !isJson) {
+          throw new Error(
+            `The LGC chat service is unavailable on this host right now. Please message us on WhatsApp (${COMPANY.phonePrimary}) or use the Free Quote form.`
+          );
+        }
         throw new Error(
-          typeof data.error === 'string'
-            ? data.error
-            : 'Unable to get a response from LGC right now.'
+          `Unable to reach LGC right now (status ${res.status}). Please try again or contact us on ${COMPANY.phonePrimary}.`
         );
       }
 
@@ -117,12 +194,18 @@ export function LgcAssistant({ onOpenQuote }: LgcAssistantProps) {
         },
       ]);
     } catch (err: unknown) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : 'Could not reach LGC right now. Please try again.'
-      );
+      setFailedText(trimmed);
+      if (err instanceof DOMException && err.name === 'AbortError') {
+        setError('LGC took too long to respond. Please tap Retry or try a shorter question.');
+      } else if (err instanceof Error && err.message) {
+        setError(err.message);
+      } else {
+        setError(
+          `Could not reach LGC right now. Please try again or call ${COMPANY.phonePrimary}.`
+        );
+      }
     } finally {
+      window.clearTimeout(timeoutId);
       setIsLoading(false);
     }
   };
@@ -135,6 +218,7 @@ export function LgcAssistant({ onOpenQuote }: LgcAssistantProps) {
   const handleReset = () => {
     setMessages([WELCOME_MESSAGE]);
     setError(null);
+    setFailedText(null);
     setInput('');
     try {
       sessionStorage.removeItem(SESSION_KEY);
@@ -205,9 +289,9 @@ export function LgcAssistant({ onOpenQuote }: LgcAssistantProps) {
                   className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
                 >
                   <div
-                    className={`max-w-[85%] rounded-xl px-3.5 py-2.5 text-sm leading-relaxed whitespace-pre-wrap break-words shadow-sm ${
+                    className={`max-w-[85%] rounded-xl px-3.5 py-2.5 text-sm leading-relaxed break-words shadow-sm ${
                       msg.role === 'user'
-                        ? 'bg-[#063059] text-white rounded-br-sm'
+                        ? 'bg-[#063059] text-white rounded-br-sm whitespace-pre-wrap'
                         : 'bg-white text-slate-800 border border-slate-200 rounded-bl-sm'
                     }`}
                     style={
@@ -219,7 +303,11 @@ export function LgcAssistant({ onOpenQuote }: LgcAssistantProps) {
                         LGC
                       </span>
                     )}
-                    {msg.text}
+                    {msg.role === 'assistant' ? (
+                      <FormattedReply text={msg.text} />
+                    ) : (
+                      msg.text
+                    )}
                   </div>
                 </div>
               ))}
@@ -258,9 +346,19 @@ export function LgcAssistant({ onOpenQuote }: LgcAssistantProps) {
               {error && (
                 <div
                   role="alert"
-                  className="bg-red-50 border border-red-200 text-red-800 rounded-lg px-3.5 py-2.5 text-xs leading-relaxed"
+                  className="bg-red-50 border border-red-200 text-red-800 rounded-lg px-3.5 py-2.5 text-xs leading-relaxed space-y-2"
                 >
-                  {error}
+                  <p>{error}</p>
+                  {failedText && (
+                    <button
+                      type="button"
+                      onClick={() => void sendMessage(failedText, true)}
+                      className="inline-flex items-center gap-1.5 font-semibold text-red-900 underline underline-offset-2 hover:text-[#063059]"
+                    >
+                      <RefreshCw className="w-3 h-3" />
+                      Retry
+                    </button>
+                  )}
                 </div>
               )}
 

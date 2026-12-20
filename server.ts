@@ -146,7 +146,23 @@ async function startServer() {
 
     try {
       const interaction = await callGeminiWithRetry(ai, prompt);
-      const reply = interaction.output_text?.trim();
+      const stepText = Array.isArray(interaction.steps)
+        ? interaction.steps
+            .filter((s) => s.type === 'model_output')
+            .flatMap((s) =>
+              'content' in s && Array.isArray(s.content) ? s.content : []
+            )
+            .filter(
+              (c): c is { type: 'text'; text: string } =>
+                typeof c === 'object' &&
+                c !== null &&
+                c.type === 'text' &&
+                typeof (c as { text?: unknown }).text === 'string'
+            )
+            .map((c) => c.text)
+            .join('\n')
+        : '';
+      const reply = interaction.output_text?.trim() || stepText.trim();
       if (!reply) {
         res.status(502).json({
           error: 'LGC could not generate a reply right now. Please try again.',
@@ -156,6 +172,7 @@ async function startServer() {
       res.json({ reply });
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Unexpected error calling LGC.';
+      console.error('[LGC Chat Error]', message);
       const status =
         message.includes('429') || message.includes('RESOURCE_EXHAUSTED')
           ? 429
@@ -163,6 +180,8 @@ async function startServer() {
           ? 403
           : message.includes('400') || message.includes('API_KEY_INVALID')
           ? 400
+          : message.includes('404') || message.includes('NOT_FOUND')
+          ? 502
           : 500;
       res.status(status).json({
         error:
@@ -173,6 +192,11 @@ async function startServer() {
             : 'Sorry, LGC encountered an error answering your question. Please try again.',
       });
     }
+  });
+
+  // Ensure unknown API routes always return JSON instead of falling through to index.html
+  app.all('/api/*', (_req: Request, res: Response) => {
+    res.status(404).json({ error: 'API endpoint not found.' });
   });
 
   if (!isProd) {
