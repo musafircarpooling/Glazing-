@@ -25,8 +25,8 @@ export function PWAInstallBanner() {
     }
     if (dismissed) return;
 
-    // Show automatic Install App pop-up shortly after landing
-    const timer = window.setTimeout(() => setVisible(true), 1600);
+    // Show automatic Install App pop-up shortly after the splash screen finishes
+    const timer = window.setTimeout(() => setVisible(true), 3200);
     return () => window.clearTimeout(timer);
   }, [isInstalled, isInstallable]);
 
