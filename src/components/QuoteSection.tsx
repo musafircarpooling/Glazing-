@@ -204,12 +204,6 @@ export function QuoteSection({
                   </a>
                 </dd>
               </div>
-              <div>
-                <dt className="text-[#E0A938] font-medium">Coverage</dt>
-                <dd className="mt-1 text-base text-white">
-                  {COMPANY.serviceArea}
-                </dd>
-              </div>
             </dl>
           </div>
 
