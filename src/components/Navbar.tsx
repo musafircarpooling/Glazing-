@@ -33,9 +33,9 @@ interface MenuItem {
 
 const ALL_SECTIONS: MenuItem[] = [
   { id: 'top', label: 'Home', href: '#top', icon: Home },
-  { id: 'about', label: 'About Us', href: '#about', icon: Info, desktop: true },
-  { id: 'services', label: 'Our Services', href: '#services', icon: Wrench, desktop: true },
   { id: 'projects', label: 'Our Projects', href: '#projects', icon: Images, desktop: true },
+  { id: 'services', label: 'Our Services', href: '#services', icon: Wrench, desktop: true },
+  { id: 'about', label: 'About Us', href: '#about', icon: Info, desktop: true },
   { id: 'process', label: 'How We Work', href: '#process', icon: Compass, desktop: true },
   { id: 'reviews', label: 'Customer Reviews', href: '#reviews', icon: MessageSquareQuote },
   { id: 'faq', label: 'Common Questions (FAQ)', href: '#faq', icon: HelpCircle, desktop: true },

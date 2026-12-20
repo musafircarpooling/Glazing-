@@ -107,7 +107,7 @@ WEBSITE INFORMATION (SINGLE SOURCE OF TRUTH):
    A: Yes. Fill in the free quote form to prepare your enquiry message for WhatsApp, where you can easily attach photos or short videos of your windows, doors, or opening before pressing Send.
 
 [Website Navigation & Features]
-- Side menu sections: Home, About Us, Our Services (with expandable links to each of the 4 services), Our Projects, How We Work, Customer Reviews, Common Questions (FAQ), Free Quote, Contact & Map.
+- Side menu sections: Home, Our Projects, Our Services (with expandable links to each of the 4 services), About Us, How We Work, Customer Reviews, Common Questions (FAQ), Free Quote, Contact & Map.
 - Free Quote form (#quote) fields: Full name, Telephone, Email, Postcode, Service, Details. It prepares an enquiry message ready to send via WhatsApp or email, and lets visitors copy the message. Drafts are saved in the browser.
 - Floating buttons: Bottom-left green WhatsApp button to message the team directly; bottom-right "Ask LGC" assistant.
 - App install (PWA): The website can be installed as an app via the Install button in the header/side menu or browser prompt.`;

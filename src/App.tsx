@@ -100,7 +100,7 @@ export default function App() {
 
         <main>
           {/* Continuously gliding multi-photo hero slideshow (matched to attached video) */}
-          <HeroSlideshow onRequestQuote={() => scrollToQuote()} />
+          <HeroSlideshow />
 
           {/* Key Information Strip */}
           <div className="bg-[#041B33] text-white border-t border-white/10">
@@ -140,100 +140,8 @@ export default function App() {
             </div>
           </div>
 
-          {/* About & Team Expertise with Architectural Blueprint Floorplan Background */}
-          <section
-            id="about"
-            className="relative py-20 md:py-24 bg-[#F9FAFC] overflow-hidden"
-          >
-            <BlueprintFloorplanBackdrop className="absolute inset-0 w-full h-full" />
-
-            <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.2 }}
-                  transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-                  className="lg:col-span-6"
-                >
-                  <p className="text-sm font-semibold text-[#15499F] mb-2">About Us</p>
-                  <h2 className="text-3xl sm:text-4xl font-medium tracking-tight text-[#052647]">
-                    Experience you can trust. Quality you can see.
-                  </h2>
-                  <p className="mt-5 text-base leading-relaxed text-slate-700">
-                    Our management brings 12 years of experience in glazing and
-                    construction. We listen to what you need, pay attention to detail and
-                    keep you informed from first call to handover.
-                  </p>
-                  <p className="mt-4 text-base leading-relaxed text-slate-700">
-                    Expect professional workmanship, quality materials, clear
-                    communication and free quotation enquiries from a London-based
-                    business.
-                  </p>
-
-                  <dl className="mt-10 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-6 pt-8 border-t border-slate-300/80">
-                    {EXPERTISE_POINTS.map((point, idx) => {
-                      const Icon = EXPERTISE_ICONS[idx % EXPERTISE_ICONS.length];
-                      return (
-                        <motion.div
-                          key={point.title}
-                          initial={{ opacity: 0, y: 14 }}
-                          whileInView={{ opacity: 1, y: 0 }}
-                          viewport={{ once: true, amount: 0.3 }}
-                          transition={{
-                            duration: 0.4,
-                            delay: idx * 0.06,
-                            ease: [0.16, 1, 0.3, 1],
-                          }}
-                          className="bg-white/90 backdrop-blur-sm border border-slate-200 rounded-lg p-4 shadow-sm"
-                        >
-                          <div className="w-9 h-9 rounded-md bg-[#052647] text-[#E0A938] flex items-center justify-center mb-3">
-                            <Icon className="w-4 h-4" />
-                          </div>
-                          <dt className="text-sm font-semibold text-[#052647]">
-                            {point.title}
-                          </dt>
-                          <dd className="mt-1.5 text-sm leading-relaxed text-slate-600">
-                            {point.description}
-                          </dd>
-                        </motion.div>
-                      );
-                    })}
-                  </dl>
-                </motion.div>
-
-                <motion.div
-                  initial={{ opacity: 0, y: 24 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.2 }}
-                  transition={{ duration: 0.55, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-                  className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4 items-stretch"
-                >
-                  <div className="sm:col-span-2 aspect-[16/10] overflow-hidden rounded-lg bg-slate-100 border border-slate-200 shadow-md">
-                    <ResilientImage
-                      src="/assets/aistudio/c9b382ac-5b07-44d7-b7b7-03a39ae979cb-upvc-doors-1_2f57bae3.jpg"
-                      alt="White uPVC French patio doors opening onto a walled London brick garden"
-                      className="w-full h-full object-cover transition-transform duration-500 hover:scale-[1.03]"
-                    />
-                  </div>
-                  <div className="aspect-[4/3] overflow-hidden rounded-lg bg-slate-100 border border-slate-200 shadow-sm">
-                    <ResilientImage
-                      src="/assets/aistudio/d625a9f2-276a-4b43-9b90-393dc600a4e2-upvc-windows-1_834c9b98.jpg"
-                      alt="White uPVC bay and casement windows installed in a red-brick London terrace"
-                      className="w-full h-full object-cover transition-transform duration-500 hover:scale-[1.03]"
-                    />
-                  </div>
-                  <div className="aspect-[4/3] overflow-hidden rounded-lg bg-slate-100 border border-slate-200 shadow-sm">
-                    <ResilientImage
-                      src="/assets/aistudio/5a4a8d29-2c49-432a-8bac-eed3ae5d09be-aluminium-5_53350054.jpg"
-                      alt="Black aluminium pyramid roof lantern and garden bi-fold doors"
-                      className="w-full h-full object-cover transition-transform duration-500 hover:scale-[1.03]"
-                    />
-                  </div>
-                </motion.div>
-              </div>
-            </div>
-          </section>
+          {/* Projects Gallery (swapped with About Us) */}
+          <ProjectGallery onAskSimilar={handleAskSimilar} />
 
           {/* Our Services — Asymmetric Editorial Bento with Technical SVG Illustrations */}
           <section id="services" className="py-20 md:py-24 bg-white border-t border-slate-200/80">
@@ -331,8 +239,100 @@ export default function App() {
             </div>
           </section>
 
-          {/* Projects Gallery */}
-          <ProjectGallery onAskSimilar={handleAskSimilar} />
+          {/* About & Team Expertise with Architectural Blueprint Floorplan Background (swapped with Our Projects) */}
+          <section
+            id="about"
+            className="relative py-20 md:py-24 bg-[#F9FAFC] border-t border-slate-200 overflow-hidden"
+          >
+            <BlueprintFloorplanBackdrop className="absolute inset-0 w-full h-full" />
+
+            <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+                  className="lg:col-span-6"
+                >
+                  <p className="text-sm font-semibold text-[#15499F] mb-2">About Us</p>
+                  <h2 className="text-3xl sm:text-4xl font-medium tracking-tight text-[#052647]">
+                    Experience you can trust. Quality you can see.
+                  </h2>
+                  <p className="mt-5 text-base leading-relaxed text-slate-700">
+                    Our management brings 12 years of experience in glazing and
+                    construction. We listen to what you need, pay attention to detail and
+                    keep you informed from first call to handover.
+                  </p>
+                  <p className="mt-4 text-base leading-relaxed text-slate-700">
+                    Expect professional workmanship, quality materials, clear
+                    communication and free quotation enquiries from a London-based
+                    business.
+                  </p>
+
+                  <dl className="mt-10 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-6 pt-8 border-t border-slate-300/80">
+                    {EXPERTISE_POINTS.map((point, idx) => {
+                      const Icon = EXPERTISE_ICONS[idx % EXPERTISE_ICONS.length];
+                      return (
+                        <motion.div
+                          key={point.title}
+                          initial={{ opacity: 0, y: 14 }}
+                          whileInView={{ opacity: 1, y: 0 }}
+                          viewport={{ once: true, amount: 0.3 }}
+                          transition={{
+                            duration: 0.4,
+                            delay: idx * 0.06,
+                            ease: [0.16, 1, 0.3, 1],
+                          }}
+                          className="bg-white/90 backdrop-blur-sm border border-slate-200 rounded-lg p-4 shadow-sm"
+                        >
+                          <div className="w-9 h-9 rounded-md bg-[#052647] text-[#E0A938] flex items-center justify-center mb-3">
+                            <Icon className="w-4 h-4" />
+                          </div>
+                          <dt className="text-sm font-semibold text-[#052647]">
+                            {point.title}
+                          </dt>
+                          <dd className="mt-1.5 text-sm leading-relaxed text-slate-600">
+                            {point.description}
+                          </dd>
+                        </motion.div>
+                      );
+                    })}
+                  </dl>
+                </motion.div>
+
+                <motion.div
+                  initial={{ opacity: 0, y: 24 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{ duration: 0.55, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+                  className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4 items-stretch"
+                >
+                  <div className="sm:col-span-2 aspect-[16/10] overflow-hidden rounded-lg bg-slate-100 border border-slate-200 shadow-md">
+                    <ResilientImage
+                      src="/assets/aistudio/c9b382ac-5b07-44d7-b7b7-03a39ae979cb-upvc-doors-1_2f57bae3.jpg"
+                      alt="White uPVC French patio doors opening onto a walled London brick garden"
+                      className="w-full h-full object-cover transition-transform duration-500 hover:scale-[1.03]"
+                    />
+                  </div>
+                  <div className="aspect-[4/3] overflow-hidden rounded-lg bg-slate-100 border border-slate-200 shadow-sm">
+                    <ResilientImage
+                      src="/assets/aistudio/d625a9f2-276a-4b43-9b90-393dc600a4e2-upvc-windows-1_834c9b98.jpg"
+                      alt="White uPVC bay and casement windows installed in a red-brick London terrace"
+                      className="w-full h-full object-cover transition-transform duration-500 hover:scale-[1.03]"
+                    />
+                  </div>
+                  <div className="aspect-[4/3] overflow-hidden rounded-lg bg-slate-100 border border-slate-200 shadow-sm">
+                    <ResilientImage
+                      src="/assets/aistudio/5a4a8d29-2c49-432a-8bac-eed3ae5d09be-aluminium-5_53350054.jpg"
+                      alt="Black aluminium pyramid roof lantern and garden bi-fold doors"
+                      className="w-full h-full object-cover transition-transform duration-500 hover:scale-[1.03]"
+                    />
+                  </div>
+                </motion.div>
+              </div>
+            </div>
+          </section>
 
           {/* Process Section — Deep Marine Navy with Icons & Staggered Reveal */}
           <section

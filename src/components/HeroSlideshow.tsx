@@ -1,16 +1,12 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowRight, ChevronLeft, ChevronRight, Phone } from 'lucide-react';
+import { Phone } from 'lucide-react';
 import { COMPANY, HERO_SLIDES } from '../data/company';
 import { ResilientImage } from './ResilientImage';
 
-interface HeroSlideshowProps {
-  onRequestQuote: () => void;
-}
-
 const SLIDE_DURATION_MS = 6500;
 
-export function HeroSlideshow({ onRequestQuote }: HeroSlideshowProps) {
+export function HeroSlideshow() {
   const [slideIndex, setSlideIndex] = useState(0);
 
   useEffect(() => {
@@ -32,10 +28,6 @@ export function HeroSlideshow({ onRequestQuote }: HeroSlideshowProps) {
   }, []);
 
   const current = HERO_SLIDES[slideIndex];
-
-  const goPrev = () =>
-    setSlideIndex((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length);
-  const goNext = () => setSlideIndex((prev) => (prev + 1) % HERO_SLIDES.length);
 
   return (
     <section
@@ -96,15 +88,15 @@ export function HeroSlideshow({ onRequestQuote }: HeroSlideshowProps) {
       </div>
 
       {/* Desktop & Mobile Hero Composition */}
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-10 sm:pt-24 sm:pb-12 lg:pt-28 lg:pb-14 min-h-[540px] lg:min-h-[600px] xl:min-h-[640px] flex flex-col justify-between">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center my-auto">
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-2.5 pb-24 sm:pt-5 sm:pb-16 lg:pt-8 lg:pb-16 flex items-start">
+        <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           {/* Left Typography & CTAs */}
           <div className="lg:col-span-7 xl:col-span-7">
             <motion.p
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-              className="text-[clamp(0.65rem,2.6vw,0.95rem)] font-bold text-[#E0A938] tracking-normal sm:tracking-wide whitespace-nowrap mb-5"
+              className="text-[clamp(0.65rem,2.6vw,0.95rem)] font-bold text-[#E0A938] tracking-normal sm:tracking-wide whitespace-nowrap mb-3 sm:mb-4"
               style={{ textShadow: '0 1px 10px rgba(3, 18, 36, 0.5)' }}
             >
               Quality work <span className="text-white/70 font-normal px-1">|</span> Reliable Service <span className="text-white/70 font-normal px-1">|</span> Customer Satisfaction
@@ -114,7 +106,7 @@ export function HeroSlideshow({ onRequestQuote }: HeroSlideshowProps) {
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.55, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-              className="text-[clamp(2.35rem,4.6vw,4.05rem)] font-medium leading-[1.06] tracking-tight text-white max-w-2xl"
+              className="text-[clamp(2.25rem,4.6vw,4rem)] font-medium leading-[1.06] tracking-tight text-white max-w-2xl"
               style={{ textShadow: '0 2px 18px rgba(3, 18, 36, 0.45)' }}
             >
               Transforming homes through quality glazing and construction
@@ -124,7 +116,7 @@ export function HeroSlideshow({ onRequestQuote }: HeroSlideshowProps) {
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.55, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
-              className="mt-6 text-base sm:text-lg leading-relaxed text-slate-100 max-w-xl"
+              className="mt-4 sm:mt-5 text-base sm:text-lg leading-relaxed text-slate-100 max-w-xl"
               style={{ textShadow: '0 1px 10px rgba(3, 18, 36, 0.4)' }}
             >
               With 12 years of industry experience behind our team, we deliver uPVC &amp;
@@ -136,28 +128,23 @@ export function HeroSlideshow({ onRequestQuote }: HeroSlideshowProps) {
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.24, ease: [0.16, 1, 0.3, 1] }}
-              className="mt-9 flex flex-wrap items-center gap-4"
+              className="mt-5 sm:mt-7 flex flex-wrap items-center gap-x-6 gap-y-2"
             >
-              <button
-                type="button"
-                onClick={onRequestQuote}
-                className="inline-flex items-center gap-2 px-6 py-3.5 text-sm font-semibold text-[#041B33] bg-[#E0A938] hover:bg-[#C99226] rounded-md transition-all shadow-lg hover:shadow-xl whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[#063059] focus-visible:ring-[#E0A938]"
-              >
-                Get a free quote
-                <ArrowRight className="w-4 h-4" />
-              </button>
-              <a
-                href="#projects"
-                className="px-6 py-3.5 text-sm font-semibold text-white border border-white/50 hover:border-[#E0A938] hover:bg-white/10 rounded-md transition-colors whitespace-nowrap"
-              >
-                See our work
-              </a>
               <a
                 href={COMPANY.phonePrimaryHref}
-                className="inline-flex items-center gap-2 px-2 py-3 text-sm font-mono font-semibold text-white hover:text-[#E0A938] transition-colors whitespace-nowrap tabular-nums"
+                className="inline-flex items-center gap-2 py-1 text-sm sm:text-base font-mono font-semibold text-white hover:text-[#E0A938] transition-colors whitespace-nowrap tabular-nums"
+                style={{ textShadow: '0 1px 8px rgba(3, 18, 36, 0.5)' }}
               >
-                <Phone className="w-4 h-4 text-[#E0A938]" />
+                <Phone className="w-4 h-4 text-[#E0A938] shrink-0" />
                 {COMPANY.phonePrimary}
+              </a>
+              <a
+                href={COMPANY.phoneSecondaryHref}
+                className="inline-flex items-center gap-2 py-1 text-sm sm:text-base font-mono font-semibold text-white hover:text-[#E0A938] transition-colors whitespace-nowrap tabular-nums"
+                style={{ textShadow: '0 1px 8px rgba(3, 18, 36, 0.5)' }}
+              >
+                <Phone className="w-4 h-4 text-[#E0A938] shrink-0" />
+                {COMPANY.phoneSecondary}
               </a>
             </motion.div>
           </div>
@@ -215,60 +202,6 @@ export function HeroSlideshow({ onRequestQuote }: HeroSlideshowProps) {
                 })}
               </div>
             </div>
-          </div>
-        </div>
-
-        {/* Bottom slide progress bar + desktop arrows */}
-        <div className="mt-10 pt-5 border-t border-white/20 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2.5 min-w-0">
-            {HERO_SLIDES.map((slide, idx) => {
-              const isActive = idx === slideIndex;
-              return (
-                <button
-                  key={slide.shortLabel}
-                  type="button"
-                  onClick={() => setSlideIndex(idx)}
-                  aria-label={`Show slide ${idx + 1}: ${slide.shortLabel}`}
-                  className="relative h-1.5 rounded-full overflow-hidden transition-all shrink-0"
-                  style={{
-                    width: isActive ? 48 : 20,
-                    backgroundColor: 'rgba(255, 255, 255, 0.30)',
-                  }}
-                >
-                  {isActive && (
-                    <motion.span
-                      key={`progress-${slideIndex}`}
-                      initial={{ scaleX: 0 }}
-                      animate={{ scaleX: 1 }}
-                      transition={{ duration: SLIDE_DURATION_MS / 1000, ease: 'linear' }}
-                      className="block h-full w-full bg-[#E0A938] origin-left"
-                    />
-                  )}
-                </button>
-              );
-            })}
-            <span className="ml-2 text-xs font-medium text-white truncate">
-              {current.shortLabel}
-            </span>
-          </div>
-
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={goPrev}
-              aria-label="Previous hero photo"
-              className="w-9 h-9 rounded-full border border-white/30 hover:border-[#E0A938] hover:bg-white/10 text-white inline-flex items-center justify-center transition-colors"
-            >
-              <ChevronLeft className="w-4 h-4" />
-            </button>
-            <button
-              type="button"
-              onClick={goNext}
-              aria-label="Next hero photo"
-              className="w-9 h-9 rounded-full border border-white/30 hover:border-[#E0A938] hover:bg-white/10 text-white inline-flex items-center justify-center transition-colors"
-            >
-              <ChevronRight className="w-4 h-4" />
-            </button>
           </div>
         </div>
       </div>
