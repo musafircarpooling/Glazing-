@@ -22,7 +22,7 @@ const SESSION_KEY = 'lgc_assistant_chat_v1';
 const WELCOME_MESSAGE: ChatMessage = {
   id: 'welcome',
   role: 'assistant',
-  text: `Hello! I'm LGC, the assistant for ${COMPANY.name}. Ask me anything about our windows, doors, repairs, roof lanterns, gallery sections, service areas, or how to get a free quote.`,
+  text: `Hello! I'm LGC, the assistant for ${COMPANY.name}. I answer questions using the information on this website—including our services, project gallery sections, 7-step process, FAQs, contact details, and how to request a free quote.`,
 };
 
 const QUICK_QUESTIONS = [
