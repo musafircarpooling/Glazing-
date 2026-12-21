@@ -179,7 +179,7 @@ export function SplashScreen({ onComplete }: SplashScreenProps) {
                     img.src = COMPANY.logoWhiteFallback;
                   }
                 }}
-                className="w-[240px] sm:w-[310px] h-auto object-contain block drop-shadow-[0_12px_30px_rgba(2,12,24,0.65)]"
+                className="w-[264px] sm:w-[341px] h-auto object-contain block drop-shadow-[0_12px_30px_rgba(2,12,24,0.65)]"
                 draggable={false}
               />
 

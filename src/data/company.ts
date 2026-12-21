@@ -323,6 +323,136 @@ export const INITIAL_PROJECTS: ProjectItem[] = [
     orientation: 'portrait',
     objectPosition: 'center 35%',
   },
+  {
+    id: 'door-drive-01',
+    title: 'Anthracite grey front door with sidelights',
+    category: 'uPVC & Entrance Doors',
+    serviceRef: 'Doors',
+    description:
+      'Anthracite grey front entrance door fitted with twin decorative leaded glass panels, chrome handle, letterplate, and frosted sidelights.',
+    src: '/assets/projects/doors/door-01.webp',
+    orientation: 'portrait',
+  },
+  {
+    id: 'door-drive-02',
+    title: 'White uPVC brick-arch porch entrance door',
+    category: 'uPVC & Entrance Doors',
+    serviceRef: 'Doors',
+    description:
+      'White uPVC front entrance door set inside a brick archway with top transom fanlight and full-height frosted side panels.',
+    src: '/assets/projects/doors/door-02.webp',
+    orientation: 'portrait',
+  },
+  {
+    id: 'door-drive-03',
+    title: 'White uPVC half-moon glazed front door',
+    category: 'uPVC & Entrance Doors',
+    serviceRef: 'Doors',
+    description:
+      'Classic white uPVC panelled front entrance door featuring decorative fanlight glazing, knocker, letterplate, and polished handle.',
+    src: '/assets/projects/doors/door-03.webp',
+    orientation: 'portrait',
+  },
+  {
+    id: 'door-drive-04',
+    title: 'White uPVC enclosed front porch & door',
+    category: 'uPVC & Entrance Doors',
+    serviceRef: 'Roof lanterns, porches and building work',
+    description:
+      'Pitched-roof white uPVC enclosed front porch built on a brick dwarf wall with matching casement side windows and glazed entrance door.',
+    src: '/assets/projects/doors/door-04.webp',
+    orientation: 'portrait',
+  },
+  {
+    id: 'door-drive-05',
+    title: 'White uPVC Georgian-bar glazed rear door',
+    category: 'uPVC & Entrance Doors',
+    serviceRef: 'Doors',
+    description:
+      'Interior view of a white uPVC back entrance door with Georgian-bar privacy glazing and multi-point locking hardware.',
+    src: '/assets/projects/doors/door-05.webp',
+    orientation: 'portrait',
+  },
+  {
+    id: 'door-drive-06',
+    title: 'White uPVC French garden doors (interior view)',
+    category: 'uPVC & Entrance Doors',
+    serviceRef: 'Doors',
+    description:
+      'Double white uPVC French patio doors bringing generous natural light and direct rear garden access.',
+    src: '/assets/projects/doors/door-06.webp',
+    orientation: 'portrait',
+  },
+  {
+    id: 'door-drive-07',
+    title: 'Black arched-top front entrance door',
+    category: 'uPVC & Entrance Doors',
+    serviceRef: 'Doors',
+    description:
+      'Traditional black twin-glazed front entrance door paired with a curved fanlight transom beneath a stone surround.',
+    src: '/assets/projects/doors/door-07.webp',
+    orientation: 'portrait',
+  },
+  {
+    id: 'door-drive-08',
+    title: 'White uPVC glazed door with frosted sidelights (interior)',
+    category: 'uPVC & Entrance Doors',
+    serviceRef: 'Doors',
+    description:
+      'Bright hallway view of a decorative leaded uPVC entrance door flanked by full-height obscured glass sidelights.',
+    src: '/assets/projects/doors/door-08.webp',
+    orientation: 'portrait',
+  },
+  {
+    id: 'door-drive-09',
+    title: 'Duck-egg blue leaded front entrance door',
+    category: 'uPVC & Entrance Doors',
+    serviceRef: 'Doors',
+    description:
+      'Light blue front entrance door featuring twin leaded glass panels, chrome door knocker, and multi-point lever handle.',
+    src: '/assets/projects/doors/door-09.webp',
+    orientation: 'portrait',
+  },
+  {
+    id: 'door-drive-10',
+    title: 'Anthracite double porch entrance & bay windows',
+    category: 'uPVC & Entrance Doors',
+    serviceRef: 'Doors',
+    description:
+      'Coordinated anthracite grey double porch doors with matching side glazing and upper replacement frames on a brick London frontage.',
+    src: '/assets/projects/doors/door-10.webp',
+    orientation: 'portrait',
+  },
+  {
+    id: 'door-drive-11',
+    title: 'Anthracite entrance door & wide fixed window',
+    category: 'uPVC & Entrance Doors',
+    serviceRef: 'Doors',
+    description:
+      'Anthracite grey glazed front door coupled seamlessly with a large fixed picture window across a red-brick frontage.',
+    src: '/assets/projects/doors/door-11.webp',
+    orientation: 'portrait',
+  },
+  {
+    id: 'door-drive-12',
+    title: 'White uPVC vertical sliding sash window',
+    category: 'uPVC & Entrance Doors',
+    serviceRef: 'Windows and glazing',
+    description:
+      'Clean interior installation of a white uPVC vertical sliding sash double-glazed window overlooking rear gardens.',
+    src: '/assets/projects/doors/door-12.webp',
+    orientation: 'portrait',
+  },
+  {
+    id: 'door-drive-13',
+    title: 'Anthracite pitched-roof porch & entrance door',
+    category: 'uPVC & Entrance Doors',
+    serviceRef: 'Roof lanterns, porches and building work',
+    description:
+      'Contemporary grooved anthracite front entrance door inside a pitched glazed porch with frosted sidelights and triangular gable fanlight.',
+    src: '/assets/projects/doors/door-13.webp',
+    orientation: 'portrait',
+  },
 ];
 
 export interface FaqItem {

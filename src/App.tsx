@@ -117,7 +117,7 @@ export default function App() {
               <div className="flex items-center gap-3">
                 <Layers className="w-5 h-5 text-[#E0A938] shrink-0" />
                 <div>
-                  <div className="text-lg font-semibold text-white tabular-nums">10 projects</div>
+                  <div className="text-lg font-semibold text-white tabular-nums">23 projects</div>
                   <div className="text-xs text-slate-300">uPVC, aluminium &amp; doors</div>
                 </div>
               </div>
@@ -591,7 +591,7 @@ export default function App() {
                     img.src = COMPANY.logoWhiteFallback;
                   }
                 }}
-                className="h-12 sm:h-14 w-auto object-contain"
+                className="h-[53px] sm:h-[62px] w-auto object-contain"
               />
               <p className="text-xs text-slate-400">
                 &copy; {new Date().getFullYear()} {COMPANY.name}. All rights reserved.

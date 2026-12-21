@@ -66,7 +66,7 @@ WEBSITE INFORMATION (SINGLE SOURCE OF TRUTH):
    - Summary: Associated construction works carried out alongside our glazing installations, from enclosed porches to structural openings.
    - Items: Roof lanterns, Flat roof skylights, Enclosed porches, Rear extension openings, Juliet balcony facades, Associated building work.
 
-[Our Projects Gallery — 3 Sections, 10 Installations]
+[Our Projects Gallery — 3 Sections, 23 Installations]
 - How it works: Under "Our Projects" (#projects), visitors see frosted section cover cards. Clicking a card opens that section's gold header banner, breadcrumb ("Home / Our Projects / <Section>"), section switcher, and square photo grid. Clicking any photo opens a full-screen dark lightbox with previous/next arrows, touch swipe, zoom (up to 3x), Play/Pause slideshow, "Quote this service" button, and a "1 of N" counter. Visitors can also add their own photos locally in the browser using "Add photos".
 - uPVC Windows (5 photos):
   1. White uPVC bay & casement windows — Traditional red-brick London terrace upgraded with energy-efficient white uPVC ground-floor bay and matching first-floor casement windows.
@@ -78,9 +78,22 @@ WEBSITE INFORMATION (SINGLE SOURCE OF TRUTH):
   1. Full-height black aluminium staircase window — Slimline black aluminium floor-to-ceiling fixed glazing flooding a modern staircase landing with natural garden daylight.
   2. Anodised aluminium mitred frame detail — Precision-mitred metallic grey aluminium corner joint showcasing ultra-slim architectural sightlines and flush glazing gaskets.
   3. Aluminium pyramid roof lantern & bi-fold doors — Dark aluminium structural roof lantern paired with matching garden-facing bi-fold doors in a bright open-plan dining extension.
-- uPVC & Entrance Doors (2 photos):
+- uPVC & Entrance Doors (15 photos):
   1. White uPVC French patio doors — Wide-opening white uPVC double French doors connecting an interior living space seamlessly to a walled London brick garden.
   2. Anthracite entrance door with frosted sidelights — Contemporary vertical-grooved anthracite front entrance door flanked by full-height frosted sidelights and a long brushed steel pull handle.
+  3. Anthracite grey front door with sidelights — Twin decorative leaded glass panels, chrome handle, letterplate, and frosted sidelights.
+  4. White uPVC brick-arch porch entrance door — Inside a brick archway with top transom fanlight and full-height frosted side panels.
+  5. White uPVC half-moon glazed front door — Decorative fanlight glazing, knocker, letterplate, and polished handle.
+  6. White uPVC enclosed front porch & door — Pitched-roof white uPVC enclosed front porch on a brick dwarf wall with matching casement windows.
+  7. White uPVC Georgian-bar glazed rear door — Interior view with Georgian-bar privacy glazing and multi-point locking hardware.
+  8. White uPVC French garden doors (interior view) — Double French patio doors bringing natural light and direct rear garden access.
+  9. Black arched-top front entrance door — Twin-glazed front door with curved fanlight transom beneath a stone surround.
+  10. White uPVC glazed door with frosted sidelights (interior) — Decorative leaded entrance door flanked by full-height obscured glass sidelights.
+  11. Duck-egg blue leaded front entrance door — Twin leaded glass panels, chrome knocker, and multi-point lever handle.
+  12. Anthracite double porch entrance & bay windows — Coordinated double porch doors with matching side glazing and upper replacement frames.
+  13. Anthracite entrance door & wide fixed window — Glazed front door coupled seamlessly with a large fixed picture window.
+  14. White uPVC vertical sliding sash window — Clean interior installation overlooking rear gardens.
+  15. Anthracite pitched-roof porch & entrance door — Contemporary grooved front door inside a pitched glazed porch with frosted sidelights and triangular gable fanlight.
 
 [How We Work — 7 Steps ("From enquiry to handover")]
 1. Enquiry — Tell us about your property.
